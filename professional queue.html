@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue Data Structure – Professional Visualization</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #2ecc71;
+            --warning-color: #e67e22;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+            --light-text: #7f8c8d;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--light-text);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .queue-principle {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Left Panel - Controls and Info */
+        .left-panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--secondary-color);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        .input-with-button {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-with-button input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-with-button input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d35400;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .queue-info {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        .info-value {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .queue-explanation {
+            background-color: #e8f4fc;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        /* Right Panel - Queue Visualization */
+        .right-panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .queue-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .queue-visualization {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            position: relative;
+            overflow: visible;
+        }
+
+        .queue-items {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .queue-item {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(145deg, var(--primary-color), #2980b9);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .queue-item.front {
+            background: linear-gradient(145deg, var(--warning-color), #d35400);
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .queue-item.rear {
+            background: linear-gradient(145deg, var(--accent-color), #27ae60);
+            transform: scale(1.05);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .queue-item.new {
+            animation: enqueueAnimation 0.8s ease;
+        }
+
+        .queue-item.removed {
+            animation: dequeueAnimation 0.8s ease forwards;
+        }
+
+        @keyframes enqueueAnimation {
+            0% { transform: translateX(100px) scale(0.5); opacity: 0; }
+            70% { transform: translateX(-10px) scale(1.05); }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        @keyframes dequeueAnimation {
+            0% { transform: translateX(0) scale(1); opacity: 1; }
+            30% { transform: translateX(-20px) scale(0.9); opacity: 0.8; }
+            100% { transform: translateX(-100px) scale(0.5); opacity: 0; }
+        }
+
+        .queue-flow {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #eee, #ddd, #eee);
+            z-index: 1;
+        }
+
+        .queue-flow:before {
+            content: "";
+            position: absolute;
+            top: -8px;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background-color: var(--warning-color);
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .queue-flow:after {
+            content: "";
+            position: absolute;
+            top: -8px;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .queue-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding: 0 10px;
+        }
+
+        .queue-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .queue-label .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .front-label .icon {
+            background-color: var(--warning-color);
+        }
+
+        .rear-label .icon {
+            background-color: var(--accent-color);
+        }
+
+        .queue-label-text {
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        .queue-empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--light-text);
+            font-size: 1.2rem;
+        }
+
+        .queue-empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+
+        /* Message Display */
+        .message-display {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px 30px;
+            box-shadow: var(--shadow);
+            margin-top: 25px;
+        }
+
+        .message-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+
+        .message-content {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+            font-size: 1.1rem;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+        }
+
+        .message-content.success {
+            background-color: #d5edda;
+            border-left-color: var(--accent-color);
+            color: #155724;
+        }
+
+        .message-content.warning {
+            background-color: #fff3cd;
+            border-left-color: var(--warning-color);
+            color: #856404;
+        }
+
+        .message-content.danger {
+            background-color: #f8d7da;
+            border-left-color: var(--danger-color);
+            color: #721c24;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-front {
+            background-color: var(--warning-color);
+        }
+
+        .legend-rear {
+            background-color: var(--accent-color);
+        }
+
+        .legend-normal {
+            background-color: var(--primary-color);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            color: var(--light-text);
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+
+        .operation-history {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+        }
+
+        .history-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-enqueue {
+            color: var(--accent-color);
+        }
+
+        .history-dequeue {
+            color: var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-stream"></i> Queue Data Structure Visualization</h1>
+            <p class="subtitle">Interactive demonstration of First-In-First-Out (FIFO) principle</p>
+            <div class="queue-principle">First In, First Out (FIFO)</div>
+        </header>
+
+        <div class="main-content">
+            <!-- Left Panel - Controls and Information -->
+            <div class="left-panel">
+                <div>
+                    <div class="panel-title">
+                        <i class="fas fa-sliders-h"></i>
+                        <h2>Queue Controls</h2>
+                    </div>
+                    
+                    <div class="controls">
+                        <div class="input-group">
+                            <label for="value"><i class="fas fa-pencil-alt"></i> Enter a value</label>
+                            <div class="input-with-button">
+                                <input type="text" id="value" placeholder="e.g., Customer, Task, Data" maxlength="10">
+                                <button class="btn btn-primary" onclick="enqueue()">
+                                    <i class="fas fa-sign-in-alt"></i> Enqueue
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button class="btn btn-warning" onclick="dequeue()" id="dequeueBtn">
+                                <i class="fas fa-sign-out-alt"></i> Dequeue
+                            </button>
+                            <button class="btn btn-danger" onclick="clearQueue()">
+                                <i class="fas fa-trash"></i> Clear Queue
+                            </button>
+                            <button class="btn btn-success" onclick="enqueueRandom()">
+                                <i class="fas fa-random"></i> Random Enqueue
+                            </button>
+                            <button class="btn btn-primary" onclick="autoDemo()" id="autoDemoBtn">
+                                <i class="fas fa-play"></i> Auto Demo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="panel-title">
+                        <i class="fas fa-info-circle"></i>
+                        <h2>Queue Information</h2>
+                    </div>
+                    
+                    <div class="queue-info">
+                        <div class="info-item">
+                            <span class="info-label">Queue Size:</span>
+                            <span class="info-value" id="queueSize">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Front Element:</span>
+                            <span class="info-value" id="frontElement">None</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Rear Element:</span>
+                            <span class="info-value" id="rearElement">None</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Operations:</span>
+                            <span class="info-value" id="operationCount">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="panel-title">
+                        <i class="fas fa-history"></i>
+                        <h2>Operation History</h2>
+                    </div>
+                    
+                    <div class="operation-history">
+                        <div class="history-title">Recent Operations</div>
+                        <div id="historyList">
+                            <!-- History items will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Queue Visualization -->
+            <div class="right-panel">
+                <div class="panel-title">
+                    <i class="fas fa-project-diagram"></i>
+                    <h2>Queue Visualization</h2>
+                </div>
+                
+                <div class="queue-container">
+                    <div class="queue-visualization">
+                        <div class="queue-flow"></div>
+                        
+                        <div class="queue-items" id="queue">
+                            <!-- Queue items will be inserted here -->
+                        </div>
+                        
+                        <div id="emptyState" class="queue-empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>The queue is empty. Add elements using the controls.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="queue-labels">
+                        <div class="queue-label front-label">
+                            <div class="icon">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </div>
+                            <div class="queue-label-text">Front (Dequeue)</div>
+                        </div>
+                        
+                        <div class="queue-label rear-label">
+                            <div class="icon">
+                                <i class="fas fa-sign-in-alt"></i>
+                            </div>
+                            <div class="queue-label-text">Rear (Enqueue)</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color legend-front"></div>
+                        <span>Front of Queue</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-rear"></div>
+                        <span>Rear of Queue</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-normal"></div>
+                        <span>Queue Element</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message Display -->
+        <div class="message-display">
+            <div class="message-title">
+                <i class="fas fa-comment-alt"></i>
+                <h2>Status & Messages</h2>
+            </div>
+            <div class="message-content" id="message">
+                Ready to interact with the queue. Enter a value and click "Enqueue" to add to the queue.
+            </div>
+        </div>
+
+        <footer>
+            <p>Queue Visualization Tool | Demonstrates FIFO (First-In-First-Out) Principle</p>
+            <p>Real-world examples: Customer service lines, printer job queues, network packet handling</p>
+        </footer>
+    </div>
+
+    <script>
+        // Queue state
+        let queue = [];
+        let operationCount = 0;
+        let isAutoDemoRunning = false;
+        let autoDemoInterval;
+        let history = [];
+
+        // DOM elements
+        const queueDiv = document.getElementById("queue");
+        const messageDiv = document.getElementById("message");
+        const emptyStateDiv = document.getElementById("emptyState");
+        const dequeueBtn = document.getElementById("dequeueBtn");
+        const autoDemoBtn = document.getElementById("autoDemoBtn");
+
+        // Update queue visualization
+        function renderQueue() {
+            queueDiv.innerHTML = "";
+            
+            if (queue.length === 0) {
+                emptyStateDiv.style.display = "block";
+                dequeueBtn.disabled = true;
+            } else {
+                emptyStateDiv.style.display = "none";
+                dequeueBtn.disabled = false;
+                
+                queue.forEach((item, index) => {
+                    const div = document.createElement("div");
+                    div.className = "queue-item";
+                    
+                    // Add special classes for front and rear
+                    if (index === 0) div.classList.add("front");
+                    if (index === queue.length - 1) div.classList.add("rear");
+                    
+                    div.textContent = item;
+                    queueDiv.appendChild(div);
+                });
+            }
+            
+            updateQueueInfo();
+        }
+
+        // Update queue information display
+        function updateQueueInfo() {
+            document.getElementById("queueSize").textContent = queue.length;
+            document.getElementById("frontElement").textContent = queue.length > 0 ? queue[0] : "None";
+            document.getElementById("rearElement").textContent = queue.length > 0 ? queue[queue.length - 1] : "None";
+            document.getElementById("operationCount").textContent = operationCount;
+        }
+
+        // Add operation to history
+        function addToHistory(operation, value) {
+            const historyList = document.getElementById("historyList");
+            const historyItem = document.createElement("div");
+            historyItem.className = `history-item history-${operation}`;
+            
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            historyItem.innerHTML = `<i class="fas fa-${operation === 'enqueue' ? 'sign-in-alt' : 'sign-out-alt'}"></i> ${operation === 'enqueue' ? 'Enqueued' : 'Dequeued'} <b>"${value}"</b> at ${time}`;
+            
+            historyList.insertBefore(historyItem, historyList.firstChild);
+            
+            // Keep only last 10 history items
+            if (historyList.children.length > 10) {
+                historyList.removeChild(historyList.lastChild);
+            }
+        }
+
+        // Show message with styling
+        function showMessage(text, type = "normal") {
+            messageDiv.textContent = text;
+            messageDiv.className = "message-content";
+            
+            if (type === "success") {
+                messageDiv.classList.add("success");
+            } else if (type === "warning") {
+                messageDiv.classList.add("warning");
+            } else if (type === "danger") {
+                messageDiv.classList.add("danger");
+            }
+        }
+
+        // Enqueue operation
+        function enqueue() {
+            const valueInput = document.getElementById("value");
+            const value = valueInput.value.trim();
+            
+            if (value === "") {
+                showMessage("Please enter a value to enqueue.", "warning");
+                valueInput.focus();
+                return;
+            }
+            
+            // Check if queue is getting too large
+            if (queue.length >= 10) {
+                showMessage("Queue is getting large. Consider dequeuing some items.", "warning");
+            }
+            
+            // Add new item with animation
+            queue.push(value);
+            operationCount++;
+            
+            // Update visualization
+            renderQueue();
+            
+            // Animate the newly added item
+            if (queueDiv.lastChild) {
+                queueDiv.lastChild.classList.add("new");
+                setTimeout(() => {
+                    queueDiv.lastChild.classList.remove("new");
+                }, 800);
+            }
+            
+            // Add to history
+            addToHistory("enqueue", value);
+            
+            // Show success message
+            showMessage(`Enqueued: "${value}" to the rear of the queue. Queue size is now ${queue.length}.`, "success");
+            
+            // Clear input
+            valueInput.value = "";
+            valueInput.focus();
+        }
+
+        // Dequeue operation
+        function dequeue() {
+            if (queue.length === 0) {
+                showMessage("Queue is empty. Nothing to dequeue.", "warning");
+                return;
+            }
+            
+            const removed = queue[0];
+            
+            // Animate the removal
+            if (queueDiv.firstChild) {
+                queueDiv.firstChild.classList.add("removed");
+                
+                setTimeout(() => {
+                    queue.shift();
+                    operationCount++;
+                    renderQueue();
+                    
+                    // Add to history
+                    addToHistory("dequeue", removed);
+                    
+                    // Show message
+                    showMessage(`Dequeued: "${removed}" from the front of the queue. Queue size is now ${queue.length}.`, "danger");
+                }, 800);
+            }
+        }
+
+        // Clear the entire queue
+        function clearQueue() {
+            if (queue.length === 0) {
+                showMessage("Queue is already empty.", "warning");
+                return;
+            }
+            
+            queue = [];
+            operationCount++;
+            renderQueue();
+            showMessage("Queue cleared. All elements removed.", "danger");
+        }
+
+        // Enqueue a random value
+        function enqueueRandom() {
+            const randomValues = [
+                "Alice", "Bob", "Charlie", "Diana", "Ethan", 
+                "Fiona", "George", "Hannah", "Ian", "Julia",
+                "Task 1", "Task 2", "Task 3", "Task 4", "Task 5",
+                "Job A", "Job B", "Job C", "Job D", "Job E",
+                "Data 1", "Data 2", "Data 3", "Data 4", "Data 5"
+            ];
+            
+            const randomValue = randomValues[Math.floor(Math.random() * randomValues.length)];
+            
+            // Set the value in the input and enqueue
+            document.getElementById("value").value = randomValue;
+            enqueue();
+        }
+
+        // Auto-demo mode
+        function autoDemo() {
+            if (isAutoDemoRunning) {
+                clearInterval(autoDemoInterval);
+                isAutoDemoRunning = false;
+                autoDemoBtn.innerHTML = '<i class="fas fa-play"></i> Auto Demo';
+                showMessage("Auto demo stopped.", "warning");
+                return;
+            }
+            
+            isAutoDemoRunning = true;
+            autoDemoBtn.innerHTML = '<i class="fas fa-stop"></i> Stop Demo';
+            showMessage("Auto demo started. The queue will automatically enqueue and dequeue items.", "success");
+            
+            let demoStep = 0;
+            
+            autoDemoInterval = setInterval(() => {
+                if (demoStep < 5) {
+                    // Enqueue phase
+                    enqueueRandom();
+                } else if (demoStep < 10) {
+                    // Mixed phase
+                    if (Math.random() > 0.5 && queue.length > 0) {
+                        dequeue();
+                    } else {
+                        enqueueRandom();
+                    }
+                } else {
+                    // Dequeue phase
+                    if (queue.length > 0) {
+                        dequeue();
+                    } else {
+                        // Reset
+                        demoStep = -1;
+                    }
+                }
+                
+                demoStep++;
+                
+                // Stop after 15 steps
+                if (demoStep >= 15) {
+                    clearInterval(autoDemoInterval);
+                    isAutoDemoRunning = false;
+                    autoDemoBtn.innerHTML = '<i class="fas fa-play"></i> Auto Demo';
+                    showMessage("Auto demo completed. You can continue interacting with the queue.", "success");
+                }
+            }, 1500);
+        }
+
+        // Initialize the queue visualization
+        function init() {
+            renderQueue();
+            
+            // Allow Enter key to enqueue
+            document.getElementById("value").addEventListener("keypress", function(event) {
+                if (event.key === "Enter") {
+                    enqueue();
+                }
+            });
+            
+            // Set focus to input
+            document.getElementById("value").focus();
+            
+            showMessage("Ready to interact with the queue. Enter a value and click 'Enqueue' to add to the queue.", "normal");
+        }
+
+        // Initialize on page load
+        window.onload = init;
+    </script>
+</body>
+</html>

@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BFS Romania Travel - Arad to Bucharest</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1f2e 0%, #2d3748 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #4fd1c5, #4299e1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            color: #a0aec0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .warning-box {
+            background: rgba(234, 179, 8, 0.2);
+            border-left: 4px solid #eab308;
+            padding: 12px 15px;
+            margin: 15px auto;
+            border-radius: 8px;
+            max-width: 800px;
+            font-size: 14px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .graph-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            height: 700px;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+        
+        .queue-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            height: 700px;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+        
+        h2 {
+            color: #4fd1c5;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.5rem;
+        }
+        
+        .graph-container {
+            flex: 1;
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: auto;
+            background: rgba(0, 0, 0, 0.2);
+            margin-bottom: 15px;
+        }
+        
+        #graph {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-width: 900px;
+            min-height: 600px;
+        }
+        
+        .queue-container {
+            flex: 1;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            margin-bottom: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .queue-visualization {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            min-height: 250px;
+            padding: 10px;
+            position: relative;
+        }
+        
+        .queue-item {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #4299e1;
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin: 5px 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #e2e8f0;
+            box-shadow: 0 4px 8px rgba(66, 153, 225, 0.2);
+            transition: all 0.3s ease;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .queue-item-front {
+            background: linear-gradient(90deg, #4299e1, #3182ce);
+            color: white;
+            border-color: #2c5282;
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(66, 153, 225, 0.4);
+        }
+        
+        .queue-item-normal {
+            background: rgba(66, 153, 225, 0.1);
+        }
+        
+        .queue-top-label {
+            background: #4299e1;
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            text-align: center;
+            align-self: center;
+        }
+        
+        .queue-bottom-label {
+            background: #2c5282;
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 5px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            text-align: center;
+            align-self: center;
+        }
+        
+        .queue-arrow {
+            font-size: 20px;
+            color: #4299e1;
+            margin: 3px 0;
+            font-weight: bold;
+            text-align: center;
+            align-self: center;
+        }
+        
+        .queue-empty {
+            text-align: center;
+            color: #a0aec0;
+            font-style: italic;
+            margin: auto;
+            padding: 20px;
+            font-size: 16px;
+        }
+        
+        .queue-size {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #4fd1c5;
+            font-size: 14px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+        
+        .controls-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #4299e1, #3182ce);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(90deg, #3182ce, #2c5282);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(66, 153, 225, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(66, 153, 225, 0.2);
+            color: #e2e8f0;
+            border: 1px solid #4299e1;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(66, 153, 225, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #4fd1c5 0%, #4299e1 100%);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .info-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .info-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+        
+        .explanation {
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+        
+        .explanation p {
+            margin-bottom: 12px;
+        }
+        
+        .algorithm-props {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 18px;
+            border-radius: 10px;
+            border-left: 4px solid #4fd1c5;
+        }
+        
+        .prop-item {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .prop-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .prop-title {
+            font-weight: 600;
+            color: #4fd1c5;
+            margin-bottom: 4px;
+        }
+        
+        /* Node Styles */
+        .node {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 10;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 5px;
+            text-align: center;
+        }
+        
+        .node-start {
+            background: linear-gradient(135deg, #38a169 0%, #48bb78 100%);
+        }
+        
+        .node-goal {
+            background: linear-gradient(135deg, #e53e3e 0%, #fc8181 100%);
+        }
+        
+        .node-visited {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+        }
+        
+        .node-current {
+            background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
+            transform: scale(1.15);
+            box-shadow: 0 6px 15px rgba(159, 122, 234, 0.5);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(159, 122, 234, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(159, 122, 234, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(159, 122, 234, 0); }
+        }
+        
+        .node-expanded {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        }
+        
+        /* Edge Styles */
+        .edge {
+            position: absolute;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.3);
+            transform-origin: 0 0;
+            z-index: 1;
+            transition: all 0.4s ease;
+        }
+        
+        .edge-active {
+            background: #4fd1c5;
+            height: 4px;
+            box-shadow: 0 0 6px rgba(79, 209, 197, 0.7);
+        }
+        
+        .edge-shortest {
+            background: #38a169;
+            height: 4px;
+            box-shadow: 0 0 8px rgba(56, 161, 105, 0.7);
+            animation: shortestPulse 2s infinite;
+        }
+        
+        @keyframes shortestPulse {
+            0% { box-shadow: 0 0 0 0 rgba(56, 161, 105, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(56, 161, 105, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(56, 161, 105, 0); }
+        }
+        
+        .edge-label {
+            position: absolute;
+            font-size: 12px;
+            color: #e2e8f0;
+            font-weight: 500;
+            z-index: 11;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            pointer-events: none;
+        }
+        
+        .bfs-indicator {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #4fd1c5;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            font-size: 14px;
+            z-index: 20;
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+        
+        .search-path {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 16px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .path-node {
+            padding: 5px 12px;
+            background: rgba(66, 153, 225, 0.3);
+            border-radius: 20px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+        
+        .path-node-current {
+            background: #9f7aea;
+            color: white;
+        }
+        
+        .distance-comparison {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .path-comparison {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            gap: 15px;
+        }
+        
+        .path-option {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            text-align: center;
+        }
+        
+        .path-option.bfs {
+            border: 2px solid #4299e1;
+        }
+        
+        .path-option.shortest {
+            border: 2px solid #38a169;
+        }
+        
+        .path-distance {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .path-option.bfs .path-distance {
+            color: #4299e1;
+        }
+        
+        .path-option.shortest .path-distance {
+            color: #38a169;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .graph-section, .queue-section {
+                height: 550px;
+            }
+            
+            .controls-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stats-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .info-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                gap: 15px;
+            }
+            
+            #graph {
+                min-width: 700px;
+                min-height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>BFS Romania Travel: Arad to Bucharest</h1>
+            <p class="subtitle">Visualizing Breadth-First Search algorithm on a simplified Romania road network</p>
+            <div class="warning-box">
+                <strong>Important Discovery:</strong> The Pitesti path (418 km) is shorter than the Fagaras path (450 km), 
+                but BFS doesn't find it because <strong>BFS is not optimal for weighted graphs!</strong>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="graph-section">
+                <h2>Simplified Romania Road Map</h2>
+                <div class="graph-container">
+                    <div class="bfs-indicator">
+                        BFS: Finds fewest cities path, not shortest distance
+                    </div>
+                    <div id="graph"></div>
+                </div>
+                <div class="search-path">
+                    <span style="font-weight:600; color:#4fd1c5;">Current Path:</span>
+                    <div id="path-display"></div>
+                </div>
+            </div>
+            
+            <div class="queue-section">
+                <h2>BFS Queue (Frontier)</h2>
+                <div class="queue-container">
+                    <div class="queue-visualization" id="queue-visualization">
+                        <div class="queue-empty">Queue is empty</div>
+                    </div>
+                </div>
+                <div class="distance-comparison">
+                    <div style="font-weight:600; color:#4fd1c5; margin-bottom: 10px;">Path Comparison:</div>
+                    <div class="path-comparison">
+                        <div class="path-option bfs">
+                            <div>BFS Path</div>
+                            <div class="path-distance" id="bfs-distance">450 km</div>
+                            <div style="font-size:12px; margin-top:5px;">Arad → Sibiu → Fagaras → Bucharest</div>
+                        </div>
+                        <div class="path-option shortest">
+                            <div>Shortest Path</div>
+                            <div class="path-distance" id="shortest-distance">418 km</div>
+                            <div style="font-size:12px; margin-top:5px;">Arad → Sibiu → Râmnicu Vâlcea → Pitesti → Bucharest</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls-panel">
+            <h2>Controls & Configuration</h2>
+            <div class="controls-grid">
+                <button id="prev-step" class="btn-secondary" disabled>
+                    <span>◀</span> Previous Step
+                </button>
+                <button id="next-step" class="btn-primary">
+                    Next Step <span>▶</span>
+                </button>
+                <button id="reset" class="btn-secondary">
+                    <span>↺</span> Reset Search
+                </button>
+                <button id="run-all" class="btn-primary">
+                    <span>▶▶</span> Run All Steps
+                </button>
+            </div>
+            
+            <div class="stats-panel">
+                <div class="stat-box">
+                    <div class="stat-value" id="nodes-visited">0</div>
+                    <div class="stat-label">Nodes Visited</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="current-step">0/0</div>
+                    <div class="stat-label">Current Step</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="queue-size">0</div>
+                    <div class="stat-label">Queue Size</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="path-length">0</div>
+                    <div class="stat-label">Path Distance (km)</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h2>BFS: Not Optimal for Weighted Graphs</h2>
+            <div class="info-content">
+                <div class="explanation">
+                    <p><strong>You've discovered a key limitation of BFS!</strong> You correctly observed that:</p>
+                    
+                    <p><strong>BFS Path:</strong> Arad → Sibiu → Fagaras → Bucharest = <strong>450 km</strong> (140 + 99 + 211)</p>
+                    <p><strong>Shorter Path:</strong> Arad → Sibiu → Râmnicu Vâlcea → Pitesti → Bucharest = <strong>418 km</strong> (140 + 80 + 97 + 101)</p>
+                    
+                    <p><strong>Why BFS misses the shorter path:</strong></p>
+                    <ol>
+                        <li>BFS explores <strong>level by level</strong> (fewest cities first)</li>
+                        <li>It finds paths with <strong>3 cities</strong> (Arad→Sibiu→Fagaras→Bucharest) before exploring paths with <strong>4 cities</strong></li>
+                        <li>BFS <strong>doesn't consider edge weights</strong> (road distances)</li>
+                        <li>The shorter path has more cities (4 vs 3), so BFS finds it later (or not at all if it stops at first solution)</li>
+                    </ol>
+                    
+                    <p><strong>Key Algorithm Comparison:</strong></p>
+                    <ul>
+                        <li><strong>BFS:</strong> Optimal for <strong>unweighted graphs</strong> (finds path with fewest edges)</li>
+                        <li><strong>Dijkstra:</strong> Optimal for <strong>weighted graphs</strong> (finds shortest path by distance)</li>
+                        <li><strong>A* Search:</strong> Optimal for <strong>weighted graphs with admissible heuristics</strong> (finds shortest path efficiently)</li>
+                    </ul>
+                    
+                    <p><strong>BFS Queue Behavior:</strong></p>
+                    <ol>
+                        <li>Starts with Arad (0 km)</li>
+                        <li>Adds neighbors: Sibiu (140), Timisoara (118), Zerind (75)</li>
+                        <li>Explores <strong>level 1</strong> cities first (fewest hops from start)</li>
+                        <li>Only explores <strong>level 2</strong> after all level 1 nodes are visited</li>
+                        <li>Finds Bucharest via Fagaras (3 hops) before exploring longer paths</li>
+                    </ol>
+                    
+                    <p><strong>This demonstrates why BFS is "complete" but not "optimal" for weighted graphs!</strong></p>
+                </div>
+                
+                <div class="algorithm-props">
+                    <div class="prop-item">
+                        <div class="prop-title">BFS Optimality</div>
+                        <div><strong style="color:#e53e3e;">NOT OPTIMAL</strong> for weighted graphs</div>
+                    </div>
+                    <div class="prop-item">
+                        <div class="prop-title">BFS Finds</div>
+                        <div>Path with fewest cities</div>
+                    </div>
+                    <div class="prop-item">
+                        <div class="prop-title">Misses</div>
+                        <div>Shorter distance paths with more cities</div>
+                    </div>
+                    <div class="prop-item">
+                        <div class="prop-title">Optimal Algorithm</div>
+                        <div>Dijkstra or A* for shortest distance</div>
+                    </div>
+                    <div class="prop-item">
+                        <div class="prop-title">BFS Completeness</div>
+                        <div>Yes (finds a path if one exists)</div>
+                    </div>
+                    <div class="prop-item">
+                        <div class="prop-title">Distance Comparison</div>
+                        <div>BFS: 450km vs Optimal: 418km</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Simplified Romania graph - Only key cities for Arad to Bucharest
+        // Updated with correct distances from classic AI textbook examples
+        const romaniaGraph = {
+            nodes: {
+                'Arad': { x: 150, y: 300, heuristic: 366 },
+                'Sibiu': { x: 350, y: 200, heuristic: 253 },
+                'Timisoara': { x: 150, y: 450, heuristic: 329 },
+                'Zerind': { x: 100, y: 150, heuristic: 374 },
+                'Fagaras': { x: 550, y: 150, heuristic: 178 },
+                'Râmnicu Vâlcea': { x: 450, y: 300, heuristic: 193 },
+                'Pitesti': { x: 650, y: 300, heuristic: 98 },
+                'Craiova': { x: 500, y: 450, heuristic: 160 },
+                'Bucharest': { x: 800, y: 300, heuristic: 0 }
+            },
+            edges: [
+                // Correct distances from classic AI Romania map
+                { from: 'Arad', to: 'Sibiu', cost: 140 },
+                { from: 'Arad', to: 'Timisoara', cost: 118 },
+                { from: 'Arad', to: 'Zerind', cost: 75 },
+                { from: 'Sibiu', to: 'Fagaras', cost: 99 },
+                { from: 'Sibiu', to: 'Râmnicu Vâlcea', cost: 80 },
+                { from: 'Fagaras', to: 'Bucharest', cost: 211 },
+                { from: 'Râmnicu Vâlcea', to: 'Pitesti', cost: 97 },
+                { from: 'Pitesti', to: 'Bucharest', cost: 101 },
+                { from: 'Pitesti', to: 'Craiova', cost: 138 },
+                { from: 'Craiova', to: 'Râmnicu Vâlcea', cost: 146 }
+            ]
+        };
+
+        // Calculate shortest path (for comparison)
+        const shortestPath = {
+            path: ['Arad', 'Sibiu', 'Râmnicu Vâlcea', 'Pitesti', 'Bucharest'],
+            distance: 140 + 80 + 97 + 101, // 418 km
+            edges: [
+                'Arad-Sibiu',
+                'Sibiu-Râmnicu Vâlcea', 
+                'Râmnicu Vâlcea-Pitesti',
+                'Pitesti-Bucharest'
+            ]
+        };
+
+        // Animation state
+        let steps = [];
+        let currentStep = 0;
+        let animationInterval = null;
+        let startNode = 'Arad';
+        let goalNode = 'Bucharest';
+        let bfsFoundPath = null;
+        
+        // Initialize graph visualization
+        function initGraph() {
+            calculatePositions();
+            const graphContainer = document.getElementById('graph');
+            graphContainer.innerHTML = '';
+            
+            // Draw edges first (edges go behind nodes)
+            for (const edge of romaniaGraph.edges) {
+                const fromNode = romaniaGraph.nodes[edge.from];
+                const toNode = romaniaGraph.nodes[edge.to];
+                drawEdge(fromNode, toNode, edge.cost, edge.from, edge.to);
+            }
+            
+            // Highlight shortest path edges
+            highlightShortestPath();
+            
+            // Draw nodes (nodes go on top of edges)
+            for (const nodeId in romaniaGraph.nodes) {
+                const nodeData = romaniaGraph.nodes[nodeId];
+                drawNode(nodeId, nodeData);
+            }
+            
+            updateStats();
+        }
+        
+        // Highlight the actual shortest path
+        function highlightShortestPath() {
+            for (const edgeId of shortestPath.edges) {
+                const edge = document.getElementById(`edge-${edgeId}`);
+                const reverseEdge = document.getElementById(`edge-${edgeId.split('-')[1]}-${edgeId.split('-')[0]}`);
+                if (edge) edge.classList.add('edge-shortest');
+                if (reverseEdge) reverseEdge.classList.add('edge-shortest');
+            }
+        }
+        
+        // Calculate positions for graph layout
+        function calculatePositions() {
+            const graphContainer = document.querySelector('.graph-container');
+            const containerWidth = graphContainer ? graphContainer.clientWidth : 800;
+            const containerHeight = graphContainer ? graphContainer.clientHeight : 500;
+            
+            // No scaling - use fixed positions to ensure edges are visible
+            for (const nodeId in romaniaGraph.nodes) {
+                romaniaGraph.nodes[nodeId].displayX = romaniaGraph.nodes[nodeId].x;
+                romaniaGraph.nodes[nodeId].displayY = romaniaGraph.nodes[nodeId].y;
+            }
+        }
+        
+        // Draw an edge between nodes with distance label
+        function drawEdge(fromNode, toNode, distance, fromId, toId) {
+            const graphContainer = document.getElementById('graph');
+            
+            const fromX = fromNode.displayX || fromNode.x;
+            const fromY = fromNode.displayY || fromNode.y;
+            const toX = toNode.displayX || toNode.x;
+            const toY = toNode.displayY || toNode.y;
+            
+            // Calculate edge properties
+            const dx = toX - fromX;
+            const dy = toY - fromY;
+            const length = Math.sqrt(dx * dx + dy * dy);
+            const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+            
+            // Draw edge line
+            const edge = document.createElement('div');
+            edge.className = 'edge';
+            edge.id = `edge-${fromId}-${toId}`;
+            edge.style.width = `${length}px`;
+            edge.style.left = `${fromX}px`;
+            edge.style.top = `${fromY}px`;
+            edge.style.transform = `rotate(${angle}deg)`;
+            edge.style.zIndex = '1'; // Behind nodes
+            
+            graphContainer.appendChild(edge);
+            
+            // Draw distance label at midpoint
+            const label = document.createElement('div');
+            label.className = 'edge-label';
+            label.textContent = `${distance} km`;
+            label.style.left = `${fromX + dx/2 - 25}px`;
+            label.style.top = `${fromY + dy/2 - 10}px`;
+            label.id = `label-${fromId}-${toId}`;
+            label.style.zIndex = '2'; // Above edges, below nodes
+            
+            graphContainer.appendChild(label);
+        }
+        
+        // Draw a node with heuristic distance to Bucharest
+        function drawNode(nodeId, nodeData) {
+            const graphContainer = document.getElementById('graph');
+            const x = nodeData.displayX || nodeData.x;
+            const y = nodeData.displayY || nodeData.y;
+            
+            const node = document.createElement('div');
+            node.className = 'node';
+            node.id = `node-${nodeId}`;
+            
+            // Set position (center of node)
+            node.style.left = `${x - 40}px`; // 40 = half of node width (80/2)
+            node.style.top = `${y - 40}px`;  // 40 = half of node height (80/2)
+            
+            // Set node content - show heuristic (straight-line) distance
+            const heuristic = nodeData.heuristic;
+            node.innerHTML = `
+                <div style="font-size: 16px; font-weight: bold;">${nodeId}</div>
+                <div style="font-size: 11px; margin-top: 4px; color: rgba(255,255,255,0.9);">
+                    h=${heuristic}km
+                </div>
+            `;
+            node.title = `${nodeId}\nStraight-line to Bucharest: ${heuristic}km\n(Heuristic distance - not used by BFS)`;
+            node.style.zIndex = '10'; // Above edges and labels
+            
+            // Set node color based on type
+            updateNodeAppearance(nodeId);
+            
+            graphContainer.appendChild(node);
+        }
+        
+        // Update node appearance
+        function updateNodeAppearance(nodeId) {
+            const nodeElement = document.getElementById(`node-${nodeId}`);
+            if (!nodeElement) return;
+            
+            nodeElement.className = 'node';
+            
+            if (nodeId === startNode) {
+                nodeElement.classList.add('node-start');
+            } else if (nodeId === goalNode) {
+                nodeElement.classList.add('node-goal');
+            }
+        }
+        
+        // Generate BFS steps
+        function generateSteps() {
+            steps = [];
+            bfsFoundPath = null;
+            
+            // BFS uses a queue (FIFO) - stores cumulative road distance traveled
+            let queue = [{node: startNode, path: [startNode], distance: 0}];
+            let visited = new Set();
+            let expanded = new Set();
+            let stepCounter = 0;
+            
+            // Initial queue state
+            steps.push({
+                type: 'initial',
+                queue: [...queue],
+                visited: new Set(visited),
+                expanded: new Set(expanded)
+            });
+            
+            while (queue.length > 0 && stepCounter < 50) { // Safety limit
+                // Get node from front of queue (FIFO)
+                const current = queue[0];
+                const currentNode = current.node;
+                const currentPath = current.path;
+                const currentDistance = current.distance;
+                
+                // Record queue peek
+                steps.push({
+                    type: 'peek',
+                    node: currentNode,
+                    path: [...currentPath],
+                    distance: currentDistance,
+                    queue: [...queue],
+                    visited: new Set(visited),
+                    expanded: new Set(expanded)
+                });
+                
+                // Remove from front of queue (dequeue)
+                const dequeued = queue.shift();
+                
+                // Check if visited
+                if (visited.has(currentNode)) {
+                    steps.push({
+                        type: 'skip',
+                        node: currentNode,
+                        reason: 'already visited',
+                        queue: [...queue],
+                        visited: new Set(visited),
+                        expanded: new Set(expanded)
+                    });
+                    continue;
+                }
+                
+                // Mark as visited
+                visited.add(currentNode);
+                
+                // Record visit
+                steps.push({
+                    type: 'visit',
+                    node: currentNode,
+                    path: [...currentPath],
+                    distance: currentDistance,
+                    queue: [...queue],
+                    visited: new Set(visited),
+                    expanded: new Set(expanded)
+                });
+                
+                // Check if goal found
+                if (currentNode === goalNode) {
+                    steps.push({
+                        type: 'goal',
+                        node: currentNode,
+                        path: [...currentPath],
+                        distance: currentDistance,
+                        visited: new Set(visited),
+                        expanded: new Set(expanded)
+                    });
+                    bfsFoundPath = {path: [...currentPath], distance: currentDistance};
+                    break;
+                }
+                
+                // Expand node
+                expanded.add(currentNode);
+                
+                // Get neighbors
+                const neighbors = getNeighbors(currentNode);
+                
+                // Record expansion
+                steps.push({
+                    type: 'expand',
+                    node: currentNode,
+                    neighbors: [...neighbors],
+                    queue: [...queue],
+                    visited: new Set(visited),
+                    expanded: new Set(expanded)
+                });
+                
+                // Add neighbors to back of queue (BFS) with updated road distances
+                const newNodes = [];
+                for (const neighbor of neighbors) {
+                    if (!visited.has(neighbor.node)) {
+                        const totalDistance = currentDistance + neighbor.cost;
+                        newNodes.push({
+                            node: neighbor.node,
+                            path: [...currentPath, neighbor.node],
+                            distance: totalDistance
+                        });
+                    }
+                }
+                
+                // Add to back of queue (FIFO - enqueue at back)
+                if (newNodes.length > 0) {
+                    queue.push(...newNodes);
+                    
+                    steps.push({
+                        type: 'enqueue',
+                        node: currentNode,
+                        newNodes: newNodes.map(n => ({node: n.node, distance: n.distance})),
+                        queue: [...queue],
+                        visited: new Set(visited),
+                        expanded: new Set(expanded)
+                    });
+                }
+                
+                stepCounter++;
+            }
+            
+            // If queue empty and no goal found
+            if (!steps.some(step => step.type === 'goal')) {
+                steps.push({
+                    type: 'failure',
+                    queue: [],
+                    visited: new Set(visited),
+                    expanded: new Set(expanded)
+                });
+            }
+            
+            // Update distance comparison
+            if (bfsFoundPath) {
+                document.getElementById('bfs-distance').textContent = `${bfsFoundPath.distance} km`;
+                document.getElementById('shortest-distance').textContent = `${shortestPath.distance} km`;
+            }
+            
+            currentStep = 0;
+            updateVisualization();
+        }
+        
+        // Get neighbors of a node
+        function getNeighbors(nodeId) {
+            const neighbors = [];
+            for (const edge of romaniaGraph.edges) {
+                if (edge.from === nodeId) {
+                    neighbors.push({
+                        node: edge.to,
+                        cost: edge.cost
+                    });
+                } else if (edge.to === nodeId) {
+                    neighbors.push({
+                        node: edge.from,
+                        cost: edge.cost
+                    });
+                }
+            }
+            return neighbors;
+        }
+        
+        // Update visualization
+        function updateVisualization() {
+            if (steps.length === 0) return;
+            
+            const step = steps[currentStep];
+            
+            // Reset all nodes
+            for (const nodeId in romaniaGraph.nodes) {
+                updateNodeAppearance(nodeId);
+                const nodeElement = document.getElementById(`node-${nodeId}`);
+                nodeElement.classList.remove('node-current', 'node-expanded', 'node-visited');
+            }
+            
+            // Reset all edges (except shortest path)
+            document.querySelectorAll('.edge').forEach(edge => {
+                edge.classList.remove('edge-active');
+            });
+            
+            // Update based on step type
+            switch (step.type) {
+                case 'initial':
+                    updateQueue(step.queue);
+                    break;
+                    
+                case 'peek':
+                    highlightNode(step.node, 'node-current');
+                    updateQueue(step.queue, step.node);
+                    updatePath(step.path, step.node, step.distance);
+                    break;
+                    
+                case 'visit':
+                    highlightNode(step.node, 'node-current');
+                    updatePath(step.path, step.node, step.distance);
+                    updateQueue(step.queue);
+                    break;
+                    
+                case 'expand':
+                    highlightNode(step.node, 'node-expanded');
+                    step.neighbors?.forEach(neighbor => {
+                        const edge1 = document.getElementById(`edge-${step.node}-${neighbor.node}`);
+                        const edge2 = document.getElementById(`edge-${neighbor.node}-${step.node}`);
+                        if (edge1) edge1.classList.add('edge-active');
+                        if (edge2) edge2.classList.add('edge-active');
+                    });
+                    updateQueue(step.queue);
+                    break;
+                    
+                case 'enqueue':
+                    highlightNode(step.node, 'node-expanded');
+                    updateQueue(step.queue);
+                    break;
+                    
+                case 'goal':
+                    highlightNode(step.node, 'node-current');
+                    updatePath(step.path, step.node, step.distance);
+                    updateQueue([]);
+                    // Show comparison
+                    if (bfsFoundPath) {
+                        document.getElementById('bfs-distance').textContent = `${bfsFoundPath.distance} km`;
+                        const difference = bfsFoundPath.distance - shortestPath.distance;
+                        const comparison = document.querySelector('.distance-comparison');
+                        comparison.innerHTML += `<div style="margin-top:10px; color:#e53e3e; font-weight:bold;">
+                            BFS path is ${difference} km longer than optimal!
+                        </div>`;
+                    }
+                    break;
+                    
+                case 'skip':
+                case 'failure':
+                    updateQueue(step.queue);
+                    break;
+            }
+            
+            // Highlight visited nodes
+            step.visited?.forEach(nodeId => {
+                const nodeElement = document.getElementById(`node-${nodeId}`);
+                if (nodeElement && !nodeElement.classList.contains('node-current') && 
+                    !nodeElement.classList.contains('node-expanded') &&
+                    nodeId !== startNode && nodeId !== goalNode) {
+                    nodeElement.classList.add('node-visited');
+                }
+            });
+            
+            // Update stats
+            updateStats(step);
+            
+            // Update controls
+            document.getElementById('prev-step').disabled = currentStep === 0;
+            document.getElementById('next-step').disabled = currentStep === steps.length - 1;
+            document.getElementById('current-step').textContent = `${currentStep + 1}/${steps.length}`;
+        }
+        
+        // Highlight a node
+        function highlightNode(nodeId, className) {
+            const nodeElement = document.getElementById(`node-${nodeId}`);
+            if (nodeElement) {
+                nodeElement.classList.remove('node-start', 'node-goal', 'node-visited', 
+                                          'node-current', 'node-expanded');
+                nodeElement.classList.add(className);
+            }
+        }
+        
+        // Update path display
+        function updatePath(path, currentNode, distance) {
+            const pathDisplay = document.getElementById('path-display');
+            pathDisplay.innerHTML = '';
+            
+            if (!path || path.length === 0) return;
+            
+            path.forEach((node, index) => {
+                const nodeElement = document.createElement('span');
+                nodeElement.className = 'path-node';
+                nodeElement.textContent = node;
+                
+                if (node === currentNode) {
+                    nodeElement.classList.add('path-node-current');
+                }
+                
+                pathDisplay.appendChild(nodeElement);
+                
+                if (index < path.length - 1) {
+                    const arrow = document.createElement('span');
+                    arrow.textContent = ' → ';
+                    arrow.style.color = '#a0aec0';
+                    pathDisplay.appendChild(arrow);
+                }
+            });
+            
+            // Add distance if available - show cumulative road distance
+            if (distance !== undefined && distance > 0) {
+                const distanceElement = document.createElement('span');
+                distanceElement.style.marginLeft = '15px';
+                distanceElement.style.color = '#4fd1c5';
+                distanceElement.style.fontWeight = 'bold';
+                distanceElement.textContent = `${distance} km`;
+                pathDisplay.appendChild(distanceElement);
+                
+                // Show comparison if we have a complete path to Bucharest
+                if (currentNode === 'Bucharest') {
+                    const difference = distance - shortestPath.distance;
+                    const comparisonElement = document.createElement('span');
+                    comparisonElement.style.marginLeft = '15px';
+                    comparisonElement.style.color = '#e53e3e';
+                    comparisonElement.style.fontWeight = 'bold';
+                    comparisonElement.textContent = `(+${difference} km vs optimal)`;
+                    pathDisplay.appendChild(comparisonElement);
+                }
+            }
+        }
+        
+        // Update BFS queue visualization - show cumulative road distance
+        function updateQueue(queue, currentNode) {
+            const queueVisualization = document.getElementById('queue-visualization');
+            queueVisualization.innerHTML = '';
+            
+            // Clear any existing size indicator
+            const existingSize = document.querySelector('.queue-size');
+            if (existingSize) existingSize.remove();
+            
+            if (!queue || queue.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'queue-empty';
+                emptyMsg.textContent = 'Queue is empty';
+                queueVisualization.appendChild(emptyMsg);
+                return;
+            }
+            
+            // Add queue size indicator
+            const sizeIndicator = document.createElement('div');
+            sizeIndicator.className = 'queue-size';
+            sizeIndicator.textContent = `Size: ${queue.length}`;
+            queueVisualization.appendChild(sizeIndicator);
+            
+            // Add FRONT label (FIFO - first in, first out)
+            const frontLabel = document.createElement('div');
+            frontLabel.className = 'queue-top-label';
+            frontLabel.textContent = 'FRONT (Next to dequeue)';
+            queueVisualization.appendChild(frontLabel);
+            
+            // Display queue items from front to back
+            for (let i = 0; i < queue.length; i++) {
+                const item = queue[i];
+                const queueItem = document.createElement('div');
+                queueItem.className = 'queue-item';
+                
+                // Check if this is the front of queue
+                if (i === 0) {
+                    queueItem.classList.add('queue-item-front');
+                    queueItem.title = `Next to visit: ${item.node}\nPath: ${item.path.join(' → ')}\nRoad distance traveled: ${item.distance} km`;
+                } else {
+                    queueItem.classList.add('queue-item-normal');
+                    queueItem.title = `${item.node}\nPath: ${item.path.join(' → ')}\nRoad distance traveled: ${item.distance} km`;
+                }
+                
+                // Highlight if this is the current node being processed
+                if (item.node === currentNode) {
+                    queueItem.style.borderColor = '#9f7aea';
+                    queueItem.style.boxShadow = '0 6px 12px rgba(159, 122, 234, 0.5)';
+                }
+                
+                // Show cumulative road distance (not heuristic!)
+                queueItem.innerHTML = `
+                    <span>${item.node}</span>
+                    <span style="font-size:13px; color:#4fd1c5; font-weight:bold;">${item.distance} km</span>
+                `;
+                queueVisualization.appendChild(queueItem);
+                
+                // Add arrow between elements (except for last one)
+                if (i < queue.length - 1) {
+                    const arrow = document.createElement('div');
+                    arrow.className = 'queue-arrow';
+                    arrow.textContent = '↓'; // Arrow points downward from front to back
+                    queueVisualization.appendChild(arrow);
+                }
+            }
+            
+            // Add BACK label at the end
+            const backLabel = document.createElement('div');
+            backLabel.className = 'queue-bottom-label';
+            backLabel.textContent = 'BACK (Last enqueued)';
+            queueVisualization.appendChild(backLabel);
+        }
+        
+        // Update statistics
+        function updateStats(step) {
+            if (!step) return;
+            
+            const visitedCount = step.visited?.size || 0;
+            const expandedCount = step.expanded?.size || 0;
+            const queueSize = step.queue?.length || 0;
+            
+            document.getElementById('nodes-visited').textContent = visitedCount;
+            document.getElementById('queue-size').textContent = queueSize;
+            
+            // Update path length if available - show road distance
+            if (step.distance !== undefined) {
+                document.getElementById('path-length').textContent = step.distance;
+            } else if (step.type === 'goal' && step.distance !== undefined) {
+                document.getElementById('path-length').textContent = step.distance;
+            }
+        }
+        
+        // Navigation functions
+        function nextStep() {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                updateVisualization();
+            }
+        }
+        
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateVisualization();
+            }
+        }
+        
+        function resetAnimation() {
+            currentStep = 0;
+            if (animationInterval) {
+                clearInterval(animationInterval);
+                animationInterval = null;
+                document.getElementById('run-all').innerHTML = '<span>▶▶</span> Run All Steps';
+            }
+            generateSteps();
+        }
+        
+        function runAllSteps() {
+            if (animationInterval) {
+                clearInterval(animationInterval);
+                animationInterval = null;
+                document.getElementById('run-all').innerHTML = '<span>▶▶</span> Run All Steps';
+                return;
+            }
+            
+            document.getElementById('run-all').innerHTML = '<span>⏸</span> Pause';
+            resetAnimation();
+            
+            animationInterval = setInterval(() => {
+                if (currentStep < steps.length - 1) {
+                    nextStep();
+                } else {
+                    clearInterval(animationInterval);
+                    animationInterval = null;
+                    document.getElementById('run-all').innerHTML = '<span>▶▶</span> Run All Steps';
+                }
+            }, 1200);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initGraph();
+            generateSteps();
+            
+            // Event listeners for controls
+            document.getElementById('prev-step').addEventListener('click', prevStep);
+            document.getElementById('next-step').addEventListener('click', nextStep);
+            document.getElementById('reset').addEventListener('click', resetAnimation);
+            document.getElementById('run-all').addEventListener('click', runAllSteps);
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') nextStep();
+                if (e.key === 'ArrowLeft') prevStep();
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    runAllSteps();
+                }
+                if (e.key === 'r' || e.key === 'R') resetAnimation();
+            });
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                initGraph();
+                updateVisualization();
+            });
+        });
+    </script>
+</body>
+</html>

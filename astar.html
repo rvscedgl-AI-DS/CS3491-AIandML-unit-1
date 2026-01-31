@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A* Search Romania - Arad to Bucharest</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2d1b69 0%, #1a1f2e 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(159, 122, 234, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #9f7aea, #805ad5, #6b46c1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            color: #d6bcfa;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .algorithm-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, #9f7aea, #805ad5);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(159, 122, 234, 0.3);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .graph-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            height: 700px;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(159, 122, 234, 0.2);
+        }
+        
+        .queue-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            height: 700px;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(159, 122, 234, 0.2);
+        }
+        
+        h2 {
+            color: #9f7aea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(159, 122, 234, 0.3);
+            font-size: 1.5rem;
+        }
+        
+        .graph-container {
+            flex: 1;
+            position: relative;
+            border: 2px solid rgba(159, 122, 234, 0.2);
+            border-radius: 10px;
+            overflow: auto;
+            background: rgba(0, 0, 0, 0.3);
+            margin-bottom: 15px;
+        }
+        
+        #graph {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-width: 900px;
+            min-height: 600px;
+        }
+        
+        .queue-container {
+            flex: 1;
+            border: 2px solid rgba(159, 122, 234, 0.2);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            margin-bottom: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .queue-visualization {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            min-height: 250px;
+            padding: 10px;
+            position: relative;
+        }
+        
+        .queue-item {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid #9f7aea;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin: 5px 0;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #e2e8f0;
+            box-shadow: 0 4px 8px rgba(159, 122, 234, 0.2);
+            transition: all 0.3s ease;
+            min-height: 65px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .queue-item-front {
+            background: linear-gradient(90deg, rgba(159, 122, 234, 0.3), rgba(128, 90, 213, 0.3));
+            border-color: #9f7aea;
+            transform: scale(1.03);
+            box-shadow: 0 6px 12px rgba(159, 122, 234, 0.3);
+        }
+        
+        .queue-top-label {
+            background: linear-gradient(90deg, #9f7aea, #805ad5);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 5px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            text-align: center;
+            align-self: center;
+        }
+        
+        .queue-bottom-label {
+            background: rgba(128, 90, 213, 0.5);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 5px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            text-align: center;
+            align-self: center;
+        }
+        
+        .queue-arrow {
+            font-size: 20px;
+            color: #9f7aea;
+            margin: 3px 0;
+            font-weight: bold;
+            text-align: center;
+            align-self: center;
+        }
+        
+        .queue-empty {
+            text-align: center;
+            color: #a0aec0;
+            font-style: italic;
+            margin: auto;
+            padding: 20px;
+            font-size: 16px;
+        }
+        
+        .queue-size {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(159, 122, 234, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #d6bcfa;
+            font-size: 14px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+        
+        .controls-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(159, 122, 234, 0.2);
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #9f7aea, #805ad5);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(90deg, #805ad5, #6b46c1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(159, 122, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(159, 122, 234, 0.2);
+            color: #e2e8f0;
+            border: 1px solid #9f7aea;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(159, 122, 234, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .info-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(159, 122, 234, 0.2);
+        }
+        
+        .info-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+        
+        .explanation {
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+        
+        .explanation p {
+            margin-bottom: 12px;
+        }
+        
+        .algorithm-props {
+            background: rgba(159, 122, 234, 0.1);
+            padding: 18px;
+            border-radius: 10px;
+            border-left: 4px solid #9f7aea;
+        }
+        
+        .prop-item {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(159, 122, 234, 0.2);
+        }
+        
+        .prop-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .prop-title {
+            font-weight: 600;
+            color: #d6bcfa;
+            margin-bottom: 4px;
+        }
+        
+        /* Node Styles */
+        .node {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 10;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 5px;
+            text-align: center;
+        }
+        
+        .node-start {
+            background: linear-gradient(135deg, #38a169 0%, #48bb78 100%);
+        }
+        
+        .node-goal {
+            background: linear-gradient(135deg, #e53e3e 0%, #fc8181 100%);
+        }
+        
+        .node-visited {
+            background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
+        }
+        
+        .node-current {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            transform: scale(1.15);
+            box-shadow: 0 6px 15px rgba(237, 137, 54, 0.5);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(237, 137, 54, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(237, 137, 54, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(237, 137, 54, 0); }
+        }
+        
+        .node-expanded {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+        }
+        
+        /* Edge Styles */
+        .edge {
+            position: absolute;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            transform-origin: 0 0;
+            z-index: 1;
+            transition: all 0.4s ease;
+        }
+        
+        .edge-active {
+            background: #9f7aea;
+            height: 4px;
+            box-shadow: 0 0 6px rgba(159, 122, 234, 0.7);
+        }
+        
+        .edge-optimal {
+            background: #38a169;
+            height: 4px;
+            box-shadow: 0 0 8px rgba(56, 161, 105, 0.7);
+        }
+        
+        .edge-label {
+            position: absolute;
+            font-size: 12px;
+            color: #e2e8f0;
+            font-weight: 500;
+            z-index: 11;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            pointer-events: none;
+        }
+        
+        .astar-indicator {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #9f7aea;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            font-size: 14px;
+            z-index: 20;
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+        
+        .search-path {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 16px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .path-node {
+            padding: 5px 12px;
+            background: rgba(159, 122, 234, 0.3);
+            border-radius: 20px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+        
+        .path-node-current {
+            background: #ed8936;
+            color: white;
+        }
+        
+        .f-value-details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3px;
+            font-size: 11px;
+        }
+        
+        .f-value {
+            color: white;
+            font-weight: bold;
+        }
+        
+        .g-value {
+            color: #4fd1c5;
+        }
+        
+        .h-value {
+            color: #ed8936;
+        }
+        
+        .distance-comparison {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .path-comparison {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            gap: 15px;
+        }
+        
+        .path-option {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            text-align: center;
+        }
+        
+        .path-option.astar {
+            border: 2px solid #9f7aea;
+        }
+        
+        .path-option.bfs {
+            border: 2px solid #4299e1;
+        }
+        
+        .path-distance {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .path-option.astar .path-distance {
+            color: #9f7aea;
+        }
+        
+        .path-option.bfs .path-distance {
+            color: #4299e1;
+        }
+        
+        .heuristic-info {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(237, 137, 54, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid #ed8936;
+            font-size: 13px;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .graph-section, .queue-section {
+                height: 550px;
+            }
+            
+            .controls-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stats-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .info-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                gap: 15px;
+            }
+            
+            #graph {
+                min-width: 700px;
+                min-height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>A* Search Algorithm: Romania Travel</h1>
+            <p class="subtitle">Visualizing optimal path finding from Arad to Bucharest using f(n) = g(n) + h(n)</p>
+            <div class="algorithm-badge">A* Search: Optimal & Complete with Admissible Heuristic</div>
+        </header>
+        
+        <div class="main-content">
+            <div class="graph-section">
+                <h2>Romania Map with A* Evaluation</h2>
+                <div class="graph-container">
+                    <div class="astar-indicator">
+                        f(n) = g(n) + h(n) | h(n) = straight-line to Bucharest
+                    </div>
+                    <div id="graph"></div>
+                </div>
+                <div class="search-path">
+                    <span style="font-weight:600; color:#9f7aea;">Current Path:</span>
+                    <div id="path-display"></div>
+                </div>
+            </div>
+            
+            <div class="queue-section">
+                <h2>Priority Queue (Ordered by f(n))</h2>
+                <div class="queue-container">
+                    <div class="queue-visualization" id="queue-visualization">
+                        <div class="queue-empty">Priority Queue is empty</div>
+                    </div>
+                </div>
+                <div class="heuristic-info">
+                    <div style="font-weight:600; color:#ed8936; margin-bottom: 5px;">Heuristic Values (h(n)):</div>
+                    <div>h(Arad)=366, h(Sibiu)=253, h(Fagaras)=178, h(R.Vâlcea)=193, h(Pitesti)=98, h(Bucharest)=0</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls-panel">
+            <h2>Controls & A* Configuration</h2>
+            <div class="controls-grid">
+                <button id="prev-step" class="btn-secondary" disabled>
+                    <span>◀</span> Previous Step
+                </button>
+                <button id="next-step" class="btn-primary">
+                    Next Step <span>▶</span>
+                </button>
+                <button id="reset" class="btn-secondary">
+                    <span>↺</span> Reset Search
+                </button>
+                <button id="run-all" class="btn-primary">
+                    <span>▶▶</span> Run All Steps
+                </button>
+            </div>
+            
+            <div class="stats-panel">
+                <div class="stat-box">
+                    <div class="stat-value" id="nodes-visited">0</div>
+                    <div class="stat-label">Nodes Evaluated</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="current-step">0/0</div>
+                    <div class="stat-label">Current Step</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="queue-size">0</div>
+                    <div class="stat-label">Queue Size</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="path-length">0</div>
+                    <div class="stat-label">Optimal Distance</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h2>A* Search Algorithm: How It Works</h2>
+            <div class="info-content">
+                <div class="explanation">
+                    <p><strong>A* Search</strong> is an informed search algorithm that finds the shortest path by combining:</p>
+                    
+                    <p><strong>f(n) = g(n) + h(n)</strong></p>
+                    <ul>
+                        <li><strong>g(n)</strong>: Actual cost from start to node n (road distance traveled)</li>
+                        <li><strong>h(n)</strong>: Heuristic estimate from node n to goal (straight-line distance)</li>
+                        <li><strong>f(n)</strong>: Estimated total cost through node n</li>
+                    </ul>
+                    
+                    <p><strong>Why A* Finds the Optimal Path (418 km) While BFS Didn't (450 km):</strong></p>
+                    <ol>
+                        <li><strong>BFS (450 km)</strong>: Arad→Sibiu→Fagaras→Bucharest (finds 3-city path first)</li>
+                        <li><strong>A* (418 km)</strong>: Arad→Sibiu→Râmnicu Vâlcea→Pitesti→Bucharest (finds shortest distance)</li>
+                    </ol>
+                    
+                    <p><strong>A* Search Process:</strong></p>
+                    <ol>
+                        <li>Start with Arad: f=0+366=366</li>
+                        <li>Expand Arad, evaluate neighbors by f(n):
+                            <ul>
+                                <li>Sibiu: g=140 + h=253 = f=393</li>
+                                <li>Timisoara: g=118 + h=329 = f=447</li>
+                                <li>Zerind: g=75 + h=374 = f=449</li>
+                            </ul>
+                        </li>
+                        <li>Expand Sibiu (lowest f=393), evaluate its neighbors</li>
+                        <li>Continue expanding node with lowest f(n) until Bucharest found</li>
+                        <li>A* will explore Pitesti path because f(n) values lead it there!</li>
+                    </ol>
+                    
+                    <p><strong>Key A* Properties:</strong></p>
+                    <ul>
+                        <li><strong>Optimal</strong>: Always finds shortest path when heuristic is admissible</li>
+                        <li><strong>Complete</strong>: Finds solution if one exists</li>
+                        <li><strong>Efficient</strong>: Expands fewer nodes than Dijkstra by using heuristic</li>
+                        <li><strong>Admissible Heuristic</strong>: h(n) never overestimates true cost (straight-line ≤ road distance)</li>
+                    </ul>
+                    
+                    <p><strong>Queue Behavior:</strong> Nodes are sorted by f(n) = g(n) + h(n), not just g(n) (Dijkstra) or just fewest hops (BFS).</p>
+                </div>
+                
+                <div class="algorithm-props">
+                    <div class="prop-item">
+                        <div class="prop-title">Optimality</div>
+                        <div><strong style="color:#38a169;">YES</strong> (with admissible heuristic)</div>
+                    </div>
+                    <div class="prop-item">
+                        <div class="prop-title">Completeness</div>
+                        <div>Yes (if branching factor finite)</div>
+                    </div>
+                    <div class="prop-item">
+                        <div class="prop-title">Time Complexity</div>
+                        <div>O(b^d) but better with good heuristic</div>
+                    </div>
+                    <div class="prop-item">
+                        <div class="prop-title">Space Complexity</div>
+                        <div>O(b^d) - stores all nodes</div>
+                    </div>
+                    <div class="prop-item">
+                        <div class="prop-title">Data Structure</div>
+                        <div>Priority Queue (min-heap)</div>
+                    </div>
+                    <div class="prop-item">
+                        <div class="prop-title">Heuristic Used</div>
+                        <div>Straight-line distance (admissible)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Romania graph with heuristic values (straight-line distances to Bucharest)
+        const romaniaGraph = {
+            nodes: {
+                'Arad': { x: 150, y: 300, heuristic: 366 },
+                'Sibiu': { x: 350, y: 200, heuristic: 253 },
+                'Timisoara': { x: 150, y: 450, heuristic: 329 },
+                'Zerind': { x: 100, y: 150, heuristic: 374 },
+                'Fagaras': { x: 550, y: 150, heuristic: 178 },
+                'Râmnicu Vâlcea': { x: 450, y: 300, heuristic: 193 },
+                'Pitesti': { x: 650, y: 300, heuristic: 98 },
+                'Craiova': { x: 500, y: 450, heuristic: 160 },
+                'Bucharest': { x: 800, y: 300, heuristic: 0 }
+            },
+            edges: [
+                { from: 'Arad', to: 'Sibiu', cost: 140 },
+                { from: 'Arad', to: 'Timisoara', cost: 118 },
+                { from: 'Arad', to: 'Zerind', cost: 75 },
+                { from: 'Sibiu', to: 'Fagaras', cost: 99 },
+                { from: 'Sibiu', to: 'Râmnicu Vâlcea', cost: 80 },
+                { from: 'Fagaras', to: 'Bucharest', cost: 211 },
+                { from: 'Râmnicu Vâlcea', to: 'Pitesti', cost: 97 },
+                { from: 'Pitesti', to: 'Bucharest', cost: 101 },
+                { from: 'Pitesti', to: 'Craiova', cost: 138 },
+                { from: 'Craiova', to: 'Râmnicu Vâlcea', cost: 146 }
+            ]
+        };
+
+        // Animation state
+        let steps = [];
+        let currentStep = 0;
+        let animationInterval = null;
+        let startNode = 'Arad';
+        let goalNode = 'Bucharest';
+        let optimalPath = null;
+        let optimalDistance = 418; // Arad→Sibiu→R.Vâlcea→Pitesti→Bucharest
+        
+        // Initialize graph visualization
+        function initGraph() {
+            calculatePositions();
+            const graphContainer = document.getElementById('graph');
+            graphContainer.innerHTML = '';
+            
+            // Draw edges first (edges go behind nodes)
+            for (const edge of romaniaGraph.edges) {
+                const fromNode = romaniaGraph.nodes[edge.from];
+                const toNode = romaniaGraph.nodes[edge.to];
+                drawEdge(fromNode, toNode, edge.cost, edge.from, edge.to);
+            }
+            
+            // Draw nodes (nodes go on top of edges)
+            for (const nodeId in romaniaGraph.nodes) {
+                const nodeData = romaniaGraph.nodes[nodeId];
+                drawNode(nodeId, nodeData);
+            }
+            
+            updateStats();
+        }
+        
+        // Calculate positions for graph layout
+        function calculatePositions() {
+            const graphContainer = document.querySelector('.graph-container');
+            const containerWidth = graphContainer ? graphContainer.clientWidth : 800;
+            const containerHeight = graphContainer ? graphContainer.clientHeight : 500;
+            
+            // No scaling - use fixed positions to ensure edges are visible
+            for (const nodeId in romaniaGraph.nodes) {
+                romaniaGraph.nodes[nodeId].displayX = romaniaGraph.nodes[nodeId].x;
+                romaniaGraph.nodes[nodeId].displayY = romaniaGraph.nodes[nodeId].y;
+            }
+        }
+        
+        // Draw an edge between nodes with distance label
+        function drawEdge(fromNode, toNode, distance, fromId, toId) {
+            const graphContainer = document.getElementById('graph');
+            
+            const fromX = fromNode.displayX || fromNode.x;
+            const fromY = fromNode.displayY || fromNode.y;
+            const toX = toNode.displayX || toNode.x;
+            const toY = toNode.displayY || toNode.y;
+            
+            // Calculate edge properties
+            const dx = toX - fromX;
+            const dy = toY - fromY;
+            const length = Math.sqrt(dx * dx + dy * dy);
+            const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+            
+            // Draw edge line
+            const edge = document.createElement('div');
+            edge.className = 'edge';
+            edge.id = `edge-${fromId}-${toId}`;
+            edge.style.width = `${length}px`;
+            edge.style.left = `${fromX}px`;
+            edge.style.top = `${fromY}px`;
+            edge.style.transform = `rotate(${angle}deg)`;
+            edge.style.zIndex = '1'; // Behind nodes
+            
+            graphContainer.appendChild(edge);
+            
+            // Draw distance label at midpoint
+            const label = document.createElement('div');
+            label.className = 'edge-label';
+            label.textContent = `${distance} km`;
+            label.style.left = `${fromX + dx/2 - 25}px`;
+            label.style.top = `${fromY + dy/2 - 10}px`;
+            label.id = `label-${fromId}-${toId}`;
+            label.style.zIndex = '2'; // Above edges, below nodes
+            
+            graphContainer.appendChild(label);
+        }
+        
+        // Draw a node with heuristic distance to Bucharest
+        function drawNode(nodeId, nodeData) {
+            const graphContainer = document.getElementById('graph');
+            const x = nodeData.displayX || nodeData.x;
+            const y = nodeData.displayY || nodeData.y;
+            
+            const node = document.createElement('div');
+            node.className = 'node';
+            node.id = `node-${nodeId}`;
+            
+            // Set position (center of node)
+            node.style.left = `${x - 40}px`; // 40 = half of node width (80/2)
+            node.style.top = `${y - 40}px`;  // 40 = half of node height (80/2)
+            
+            // Set node content - show heuristic (straight-line) distance
+            const heuristic = nodeData.heuristic;
+            node.innerHTML = `
+                <div style="font-size: 16px; font-weight: bold;">${nodeId}</div>
+                <div style="font-size: 11px; margin-top: 4px; color:#ed8936;">
+                    h=${heuristic}
+                </div>
+            `;
+            node.title = `${nodeId}\nHeuristic to Bucharest: ${heuristic}km\n(Straight-line distance, never overestimates)`;
+            node.style.zIndex = '10'; // Above edges and labels
+            
+            // Set node color based on type
+            updateNodeAppearance(nodeId);
+            
+            graphContainer.appendChild(node);
+        }
+        
+        // Update node appearance
+        function updateNodeAppearance(nodeId) {
+            const nodeElement = document.getElementById(`node-${nodeId}`);
+            if (!nodeElement) return;
+            
+            nodeElement.className = 'node';
+            
+            if (nodeId === startNode) {
+                nodeElement.classList.add('node-start');
+            } else if (nodeId === goalNode) {
+                nodeElement.classList.add('node-goal');
+            }
+        }
+        
+        // Generate A* Search steps
+        function generateSteps() {
+            steps = [];
+            optimalPath = null;
+            
+            // A* uses a priority queue ordered by f(n) = g(n) + h(n)
+            let openSet = [{node: startNode, path: [startNode], g: 0, f: 0 + romaniaGraph.nodes[startNode].heuristic}];
+            let closedSet = new Set();
+            let expanded = new Set();
+            let stepCounter = 0;
+            
+            // Track best g-values for each node
+            let bestG = {};
+            bestG[startNode] = 0;
+            
+            // Initial queue state
+            steps.push({
+                type: 'initial',
+                queue: [...openSet],
+                closed: new Set(closedSet),
+                expanded: new Set(expanded),
+                bestG: {...bestG}
+            });
+            
+            while (openSet.length > 0 && stepCounter < 100) {
+                // Sort by f(n) - lowest first (A* priority)
+                openSet.sort((a, b) => a.f - b.f);
+                
+                // Get node with lowest f(n)
+                const current = openSet[0];
+                const currentNode = current.node;
+                const currentPath = current.path;
+                const currentG = current.g;
+                const currentF = current.f;
+                
+                // Record queue peek
+                steps.push({
+                    type: 'peek',
+                    node: currentNode,
+                    path: [...currentPath],
+                    g: currentG,
+                    f: currentF,
+                    h: currentF - currentG,
+                    queue: [...openSet],
+                    closed: new Set(closedSet),
+                    expanded: new Set(expanded),
+                    bestG: {...bestG}
+                });
+                
+                // Remove from open set
+                openSet.shift();
+                
+                // Check if goal found
+                if (currentNode === goalNode) {
+                    steps.push({
+                        type: 'goal',
+                        node: currentNode,
+                        path: [...currentPath],
+                        g: currentG,
+                        f: currentF,
+                        queue: [...openSet],
+                        closed: new Set(closedSet),
+                        expanded: new Set(expanded)
+                    });
+                    optimalPath = {path: [...currentPath], distance: currentG};
+                    break;
+                }
+                
+                // Move to closed set
+                closedSet.add(currentNode);
+                
+                // Record move to closed
+                steps.push({
+                    type: 'close',
+                    node: currentNode,
+                    path: [...currentPath],
+                    g: currentG,
+                    f: currentF,
+                    queue: [...openSet],
+                    closed: new Set(closedSet),
+                    expanded: new Set(expanded),
+                    bestG: {...bestG}
+                });
+                
+                // Expand node
+                expanded.add(currentNode);
+                
+                // Get neighbors
+                const neighbors = getNeighbors(currentNode);
+                
+                // Record expansion
+                steps.push({
+                    type: 'expand',
+                    node: currentNode,
+                    neighbors: [...neighbors],
+                    queue: [...openSet],
+                    closed: new Set(closedSet),
+                    expanded: new Set(expanded),
+                    bestG: {...bestG}
+                });
+                
+                // Evaluate each neighbor
+                const newNodes = [];
+                for (const neighbor of neighbors) {
+                    // Skip if in closed set
+                    if (closedSet.has(neighbor.node)) continue;
+                    
+                    const tentativeG = currentG + neighbor.cost;
+                    const neighborHeuristic = romaniaGraph.nodes[neighbor.node].heuristic;
+                    const tentativeF = tentativeG + neighborHeuristic;
+                    
+                    // Check if this is a better path to this neighbor
+                    if (!bestG[neighbor.node] || tentativeG < bestG[neighbor.node]) {
+                        bestG[neighbor.node] = tentativeG;
+                        
+                        newNodes.push({
+                            node: neighbor.node,
+                            path: [...currentPath, neighbor.node],
+                            g: tentativeG,
+                            f: tentativeF
+                        });
+                        
+                        // Remove existing entry if present (we'll add updated one)
+                        const existingIndex = openSet.findIndex(n => n.node === neighbor.node);
+                        if (existingIndex !== -1) {
+                            openSet.splice(existingIndex, 1);
+                        }
+                    }
+                }
+                
+                // Add new/updated nodes to open set
+                if (newNodes.length > 0) {
+                    openSet.push(...newNodes);
+                    
+                    steps.push({
+                        type: 'enqueue',
+                        node: currentNode,
+                        newNodes: newNodes.map(n => ({node: n.node, g: n.g, f: n.f, h: n.f - n.g})),
+                        queue: [...openSet],
+                        closed: new Set(closedSet),
+                        expanded: new Set(expanded),
+                        bestG: {...bestG}
+                    });
+                }
+                
+                stepCounter++;
+            }
+            
+            // If open set empty and no goal found
+            if (!steps.some(step => step.type === 'goal')) {
+                steps.push({
+                    type: 'failure',
+                    queue: [],
+                    closed: new Set(closedSet),
+                    expanded: new Set(expanded)
+                });
+            }
+            
+            currentStep = 0;
+            updateVisualization();
+        }
+        
+        // Get neighbors of a node
+        function getNeighbors(nodeId) {
+            const neighbors = [];
+            for (const edge of romaniaGraph.edges) {
+                if (edge.from === nodeId) {
+                    neighbors.push({
+                        node: edge.to,
+                        cost: edge.cost
+                    });
+                } else if (edge.to === nodeId) {
+                    neighbors.push({
+                        node: edge.from,
+                        cost: edge.cost
+                    });
+                }
+            }
+            return neighbors;
+        }
+        
+        // Update visualization
+        function updateVisualization() {
+            if (steps.length === 0) return;
+            
+            const step = steps[currentStep];
+            
+            // Reset all nodes
+            for (const nodeId in romaniaGraph.nodes) {
+                updateNodeAppearance(nodeId);
+                const nodeElement = document.getElementById(`node-${nodeId}`);
+                nodeElement.classList.remove('node-current', 'node-expanded', 'node-visited');
+            }
+            
+            // Reset all edges
+            document.querySelectorAll('.edge').forEach(edge => {
+                edge.classList.remove('edge-active', 'edge-optimal');
+            });
+            
+            // Update based on step type
+            switch (step.type) {
+                case 'initial':
+                    updatePriorityQueue(step.queue);
+                    break;
+                    
+                case 'peek':
+                    highlightNode(step.node, 'node-current');
+                    updatePriorityQueue(step.queue, step.node);
+                    updatePath(step.path, step.node, step.g, step.f);
+                    break;
+                    
+                case 'close':
+                    highlightNode(step.node, 'node-expanded');
+                    updatePriorityQueue(step.queue);
+                    updatePath(step.path, step.node, step.g, step.f);
+                    break;
+                    
+                case 'expand':
+                    highlightNode(step.node, 'node-expanded');
+                    step.neighbors?.forEach(neighbor => {
+                        const edge1 = document.getElementById(`edge-${step.node}-${neighbor.node}`);
+                        const edge2 = document.getElementById(`edge-${neighbor.node}-${step.node}`);
+                        if (edge1) edge1.classList.add('edge-active');
+                        if (edge2) edge2.classList.add('edge-active');
+                    });
+                    updatePriorityQueue(step.queue);
+                    break;
+                    
+                case 'enqueue':
+                    highlightNode(step.node, 'node-expanded');
+                    updatePriorityQueue(step.queue);
+                    break;
+                    
+                case 'goal':
+                    highlightNode(step.node, 'node-current');
+                    updatePath(step.path, step.node, step.g, step.f);
+                    
+                    // Highlight optimal path edges
+                    if (optimalPath) {
+                        for (let i = 0; i < optimalPath.path.length - 1; i++) {
+                            const from = optimalPath.path[i];
+                            const to = optimalPath.path[i + 1];
+                            const edge1 = document.getElementById(`edge-${from}-${to}`);
+                            const edge2 = document.getElementById(`edge-${to}-${from}`);
+                            if (edge1) edge1.classList.add('edge-optimal');
+                            if (edge2) edge2.classList.add('edge-optimal');
+                        }
+                    }
+                    updatePriorityQueue([]);
+                    
+                    // Update comparison
+                    document.getElementById('path-length').textContent = `${optimalPath.distance} km`;
+                    break;
+                    
+                case 'failure':
+                    updatePriorityQueue(step.queue);
+                    break;
+            }
+            
+            // Highlight closed/visited nodes
+            step.closed?.forEach(nodeId => {
+                const nodeElement = document.getElementById(`node-${nodeId}`);
+                if (nodeElement && !nodeElement.classList.contains('node-current') && 
+                    !nodeElement.classList.contains('node-expanded') &&
+                    nodeId !== startNode && nodeId !== goalNode) {
+                    nodeElement.classList.add('node-visited');
+                }
+            });
+            
+            // Update stats
+            updateStats(step);
+            
+            // Update controls
+            document.getElementById('prev-step').disabled = currentStep === 0;
+            document.getElementById('next-step').disabled = currentStep === steps.length - 1;
+            document.getElementById('current-step').textContent = `${currentStep + 1}/${steps.length}`;
+        }
+        
+        // Highlight a node
+        function highlightNode(nodeId, className) {
+            const nodeElement = document.getElementById(`node-${nodeId}`);
+            if (nodeElement) {
+                nodeElement.classList.remove('node-start', 'node-goal', 'node-visited', 
+                                          'node-current', 'node-expanded');
+                nodeElement.classList.add(className);
+            }
+        }
+        
+        // Update path display
+        function updatePath(path, currentNode, g, f) {
+            const pathDisplay = document.getElementById('path-display');
+            pathDisplay.innerHTML = '';
+            
+            if (!path || path.length === 0) return;
+            
+            path.forEach((node, index) => {
+                const nodeElement = document.createElement('span');
+                nodeElement.className = 'path-node';
+                nodeElement.textContent = node;
+                
+                if (node === currentNode) {
+                    nodeElement.classList.add('path-node-current');
+                }
+                
+                pathDisplay.appendChild(nodeElement);
+                
+                if (index < path.length - 1) {
+                    const arrow = document.createElement('span');
+                    arrow.textContent = ' → ';
+                    arrow.style.color = '#a0aec0';
+                    pathDisplay.appendChild(arrow);
+                }
+            });
+            
+            // Add f(n) = g(n) + h(n) information
+            if (f !== undefined && g !== undefined) {
+                const infoElement = document.createElement('span');
+                infoElement.style.marginLeft = '15px';
+                infoElement.style.color = '#9f7aea';
+                infoElement.style.fontWeight = 'bold';
+                infoElement.innerHTML = `f=${f} = g=${g} + h=${f-g}`;
+                pathDisplay.appendChild(infoElement);
+            }
+        }
+        
+        // Update A* priority queue visualization
+        function updatePriorityQueue(queue, currentNode) {
+            const queueVisualization = document.getElementById('queue-visualization');
+            queueVisualization.innerHTML = '';
+            
+            // Clear any existing size indicator
+            const existingSize = document.querySelector('.queue-size');
+            if (existingSize) existingSize.remove();
+            
+            if (!queue || queue.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'queue-empty';
+                emptyMsg.textContent = 'Priority Queue is empty';
+                queueVisualization.appendChild(emptyMsg);
+                return;
+            }
+            
+            // Add queue size indicator
+            const sizeIndicator = document.createElement('div');
+            sizeIndicator.className = 'queue-size';
+            sizeIndicator.textContent = `Size: ${queue.length}`;
+            queueVisualization.appendChild(sizeIndicator);
+            
+            // Add FRONT label (lowest f(n))
+            const frontLabel = document.createElement('div');
+            frontLabel.className = 'queue-top-label';
+            frontLabel.textContent = 'FRONT (Lowest f(n))';
+            queueVisualization.appendChild(frontLabel);
+            
+            // Sort by f(n) for display
+            const sortedQueue = [...queue].sort((a, b) => a.f - b.f);
+            
+            // Display queue items from lowest f(n) to highest
+            for (let i = 0; i < sortedQueue.length; i++) {
+                const item = sortedQueue[i];
+                const queueItem = document.createElement('div');
+                queueItem.className = 'queue-item';
+                
+                // Check if this has the lowest f(n) value
+                if (i === 0) {
+                    queueItem.classList.add('queue-item-front');
+                    queueItem.title = `Lowest f(n)=${item.f}\ng(n)=${item.g} (path distance)\nh(n)=${item.f-item.g} (heuristic)\nPath: ${item.path.join(' → ')}`;
+                } else {
+                    queueItem.title = `f(n)=${item.f}\ng(n)=${item.g}\nh(n)=${item.f-item.g}\nPath: ${item.path.join(' → ')}`;
+                }
+                
+                // Highlight if this is the current node being processed
+                if (item.node === currentNode) {
+                    queueItem.style.borderColor = '#ed8936';
+                    queueItem.style.boxShadow = '0 6px 12px rgba(237, 137, 54, 0.5)';
+                }
+                
+                const hValue = item.f - item.g;
+                queueItem.innerHTML = `
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>${item.node}</span>
+                        <span class="f-value">f=${item.f}</span>
+                    </div>
+                    <div class="f-value-details">
+                        <span class="g-value">g=${item.g}</span>
+                        <span>+</span>
+                        <span class="h-value">h=${hValue}</span>
+                    </div>
+                `;
+                queueVisualization.appendChild(queueItem);
+                
+                // Add arrow between elements (except for last one)
+                if (i < sortedQueue.length - 1) {
+                    const arrow = document.createElement('div');
+                    arrow.className = 'queue-arrow';
+                    arrow.textContent = '↓'; // Arrow points downward from lowest to highest f(n)
+                    queueVisualization.appendChild(arrow);
+                }
+            }
+            
+            // Add BACK label at the end (highest f(n))
+            const backLabel = document.createElement('div');
+            backLabel.className = 'queue-bottom-label';
+            backLabel.textContent = 'BACK (Highest f(n))';
+            queueVisualization.appendChild(backLabel);
+        }
+        
+        // Update statistics
+        function updateStats(step) {
+            if (!step) return;
+            
+            const visitedCount = step.closed?.size || 0;
+            const expandedCount = step.expanded?.size || 0;
+            const queueSize = step.queue?.length || 0;
+            
+            document.getElementById('nodes-visited').textContent = visitedCount;
+            document.getElementById('queue-size').textContent = queueSize;
+            
+            // Update path length if available
+            if (step.g !== undefined && step.node === goalNode) {
+                document.getElementById('path-length').textContent = step.g;
+            } else if (optimalPath) {
+                document.getElementById('path-length').textContent = optimalPath.distance;
+            }
+        }
+        
+        // Navigation functions
+        function nextStep() {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                updateVisualization();
+            }
+        }
+        
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateVisualization();
+            }
+        }
+        
+        function resetAnimation() {
+            currentStep = 0;
+            if (animationInterval) {
+                clearInterval(animationInterval);
+                animationInterval = null;
+                document.getElementById('run-all').innerHTML = '<span>▶▶</span> Run All Steps';
+            }
+            generateSteps();
+        }
+        
+        function runAllSteps() {
+            if (animationInterval) {
+                clearInterval(animationInterval);
+                animationInterval = null;
+                document.getElementById('run-all').innerHTML = '<span>▶▶</span> Run All Steps';
+                return;
+            }
+            
+            document.getElementById('run-all').innerHTML = '<span>⏸</span> Pause';
+            resetAnimation();
+            
+            animationInterval = setInterval(() => {
+                if (currentStep < steps.length - 1) {
+                    nextStep();
+                } else {
+                    clearInterval(animationInterval);
+                    animationInterval = null;
+                    document.getElementById('run-all').innerHTML = '<span>▶▶</span> Run All Steps';
+                }
+            }, 1500);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initGraph();
+            generateSteps();
+            
+            // Event listeners for controls
+            document.getElementById('prev-step').addEventListener('click', prevStep);
+            document.getElementById('next-step').addEventListener('click', nextStep);
+            document.getElementById('reset').addEventListener('click', resetAnimation);
+            document.getElementById('run-all').addEventListener('click', runAllSteps);
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') nextStep();
+                if (e.key === 'ArrowLeft') prevStep();
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    runAllSteps();
+                }
+                if (e.key === 'r' || e.key === 'R') resetAnimation();
+            });
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                initGraph();
+                updateVisualization();
+            });
+        });
+    </script>
+</body>
+</html>

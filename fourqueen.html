@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>4-Queens Backtracking Animation</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  text-align: center;
+}
+
+h2 {
+  margin-bottom: 10px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, 80px);
+  grid-template-rows: repeat(4, 80px);
+  margin: 30px auto;
+  border: 3px solid #333;
+}
+
+.cell {
+  width: 80px;
+  height: 80px;
+  font-size: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.light {
+  background: #f0d9b5;
+}
+
+.dark {
+  background: #b58863;
+}
+
+.conflict {
+  background: #ff6b6b !important;
+}
+
+.controls {
+  margin-top: 20px;
+}
+
+button {
+  padding: 10px 18px;
+  font-size: 16px;
+}
+
+.log {
+  margin-top: 15px;
+  min-height: 45px;
+  font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>4-Queens Problem – Backtracking Animation ♛</h2>
+
+<div class="board" id="board"></div>
+
+<div class="controls">
+  <button onclick="nextStep()">▶ Next Step</button>
+</div>
+
+<div class="log" id="log"></div>
+
+<script>
+const board = document.getElementById("board");
+
+// Create board with proper coloring
+for (let row = 0; row < 4; row++) {
+  for (let col = 0; col < 4; col++) {
+    const cell = document.createElement("div");
+    cell.className = "cell " + ((row + col) % 2 === 0 ? "light" : "dark");
+    board.appendChild(cell);
+  }
+}
+
+function clearConflicts() {
+  document.querySelectorAll(".cell").forEach(c =>
+    c.classList.remove("conflict")
+  );
+}
+
+function placeQueen(row, col) {
+  board.children[row * 4 + col].textContent = "♛";
+}
+
+function removeQueen(row, col) {
+  board.children[row * 4 + col].textContent = "";
+}
+
+const steps = [
+  {place:[0,0], msg:"Place Q1 at (Row 1, Col 1)"},
+  {place:[2,1], msg:"Place Q2 at (Row 3, Col 2)"},
+  {conflict:[1,2], msg:"Row 2, Col 3 ❌ (diagonal conflict)"},
+  {conflict:[3,2], msg:"Row 4, Col 3 ❌ (diagonal conflict)"},
+  {undo:[2,1], msg:"⬅️ Dead end → Remove Q2"},
+  {place:[3,1], msg:"Try Q2 at (Row 4, Col 2)"},
+  {place:[1,2], msg:"Place Q3 at (Row 2, Col 3)"},
+  {conflict:[0,3], msg:"Row 1, Col 4 ❌"},
+  {conflict:[2,3], msg:"Row 3, Col 4 ❌"},
+  {conflict:[3,3], msg:"Row 4, Col 4 ❌"},
+  {undo:[1,2], msg:"⬅️ Dead end → Remove Q3"},
+  {undo:[3,1], msg:"⬅️ No more rows → Remove Q2"},
+  {undo:[0,0], msg:"⬅️ Remove Q1"},
+  {place:[1,0], msg:"Try Q1 at (Row 2, Col 1)"},
+  {place:[3,1], msg:"Place Q2 at (Row 4, Col 2)"},
+  {place:[0,2], msg:"Place Q3 at (Row 1, Col 3)"},
+  {place:[2,3], msg:"Place Q4 at (Row 3, Col 4) ✅ Solution Found!"}
+];
+
+let stepIndex = 0;
+
+function nextStep() {
+  if (stepIndex >= steps.length) return;
+
+  clearConflicts();
+
+  // Reset board
+  document.querySelectorAll(".cell").forEach(c => c.textContent = "");
+
+  // Replay history correctly
+  for (let i = 0; i <= stepIndex; i++) {
+    const s = steps[i];
+    if (s.place) placeQueen(s.place[0], s.place[1]);
+    if (s.undo) removeQueen(s.undo[0], s.undo[1]);
+  }
+
+  const current = steps[stepIndex];
+  if (current.conflict) {
+    board.children[current.conflict[0] * 4 + current.conflict[1]]
+      .classList.add("conflict");
+  }
+
+  document.getElementById("log").innerText = current.msg;
+  stepIndex++;
+}
+</script>
+
+</body>
+</html>

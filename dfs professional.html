@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depth First Search (DFS) - Professional Visualization</title>
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #9b59b6;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --stack-top: #e74c3c;
+            --stack-item: #3498db;
+            --visited-node: #2ecc71;
+            --current-node: #f39c12;
+            --path-edge: #9b59b6;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+            --light-text: #7f8c8d;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark-text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Header */
+        .header {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-content {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            margin-bottom: 8px;
+            font-weight: 800;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            color: var(--light-text);
+            font-size: 1rem;
+        }
+
+        .algorithm-principle {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .student-info {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+
+        .input-group input {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            min-width: 200px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        /* Main Content - 2 Column Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Left Column: Graph and Stack */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Graph Section */
+        .graph-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            font-size: 1.3rem;
+        }
+
+        .graph-container {
+            width: 100%;
+            height: 320px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Stack Section */
+        .stack-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .stack-visualization {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            min-height: 180px;
+            padding: 20px;
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            border: 2px dashed #dee2e6;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .stack-items {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            width: 100%;
+            gap: 8px;
+        }
+
+        .stack-item {
+            width: 80%;
+            padding: 15px;
+            background-color: var(--stack-item);
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stack-item.top {
+            background-color: var(--stack-top);
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(231, 76, 60, 0.3);
+            border: 2px solid white;
+        }
+
+        .stack-item.new {
+            animation: pushAnimation 0.8s ease;
+        }
+
+        .stack-item.popped {
+            animation: popAnimation 0.8s ease forwards;
+        }
+
+        @keyframes pushAnimation {
+            0% { transform: translateY(-40px) scale(0.5); opacity: 0; }
+            70% { transform: translateY(8px) scale(1.05); }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        @keyframes popAnimation {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            30% { transform: translateY(-15px) scale(0.9); opacity: 0.8; }
+            100% { transform: translateY(-40px) scale(0.5); opacity: 0; }
+        }
+
+        .stack-labels {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--light-text);
+        }
+
+        .stack-empty {
+            text-align: center;
+            color: var(--light-text);
+            font-size: 1rem;
+            padding: 20px;
+        }
+
+        .stack-empty i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #dee2e6;
+        }
+
+        /* Right Column: Output, Explanation and Controls */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Output Section */
+        .output-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .output-display {
+            background-color: #f1f8e9;
+            border-left: 5px solid var(--success-color);
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark-text);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .output-node {
+            background-color: var(--visited-node);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .output-arrow {
+            color: var(--light-text);
+            font-weight: bold;
+        }
+
+        /* Explanation Section */
+        .explanation-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            flex: 1;
+        }
+
+        .explanation-box {
+            background-color: #e8f4fc;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid var(--primary-color);
+            min-height: 120px;
+            font-size: 1rem;
+            line-height: 1.7;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .step-indicator {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* Controls Section */
+        .controls-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .controls-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            font-size: 1.3rem;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d35400;
+        }
+
+        .btn-info {
+            background-color: #9b59b6;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: #8e44ad;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-top: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stat-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+
+        /* Graph Elements */
+        .node {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ddd;
+            border: 3px solid var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+
+        .node.visited {
+            background-color: var(--visited-node);
+            border-color: #27ae60;
+            color: white;
+        }
+
+        .node.current {
+            background-color: var(--current-node);
+            border-color: #d35400;
+            color: white;
+            animation: pulse 1.5s infinite;
+            box-shadow: 0 0 15px rgba(243, 156, 18, 0.5);
+        }
+
+        .node-label {
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .edge {
+            position: absolute;
+            background-color: #95a5a6;
+            transform-origin: 0 0;
+            z-index: 1;
+        }
+
+        .edge.highlight {
+            background-color: var(--path-edge);
+            box-shadow: 0 0 6px rgba(155, 89, 182, 0.5);
+            z-index: 5;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(243, 156, 18, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        .legend-current {
+            background-color: var(--current-node);
+        }
+
+        .legend-visited {
+            background-color: var(--visited-node);
+        }
+
+        .legend-stack-top {
+            background-color: var(--stack-top);
+        }
+
+        .legend-stack-item {
+            background-color: var(--stack-item);
+        }
+
+        .legend-path {
+            background-color: var(--path-edge);
+        }
+
+        /* Speed Control */
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .speed-slider {
+            width: 120px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            color: white;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-project-diagram"></i> Depth First Search (DFS) Visualization</h1>
+                <p class="subtitle">Interactive demonstration of DFS algorithm with stack visualization</p>
+                <div class="algorithm-principle">Depth-First, Last-In-First-Out (LIFO)</div>
+            </div>
+            
+            <div class="student-info">
+                <div class="input-group">
+                    <label for="studentName"><i class="fas fa-user"></i> Student Name</label>
+                    <input type="text" id="studentName" placeholder="Enter your full name">
+                </div>
+                <div class="input-group">
+                    <label for="studentId"><i class="fas fa-id-card"></i> Student ID</label>
+                    <input type="text" id="studentId" placeholder="Optional student ID">
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Column: Graph and Stack -->
+            <div class="left-column">
+                <!-- Graph Visualization -->
+                <div class="graph-section">
+                    <div class="section-title">
+                        <i class="fas fa-network-wired"></i>
+                        <h2>Graph Structure</h2>
+                    </div>
+                    <div class="graph-container" id="graphContainer">
+                        <!-- Graph will be dynamically created -->
+                    </div>
+                    
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color legend-current"></div>
+                            <span>Current Node</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color legend-visited"></div>
+                            <span>Visited Node</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color legend-path"></div>
+                            <span>DFS Path</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stack Visualization -->
+                <div class="stack-section">
+                    <div class="section-title">
+                        <i class="fas fa-layer-group"></i>
+                        <h2>Stack Visualization (LIFO)</h2>
+                    </div>
+                    
+                    <div class="stack-visualization" id="stackVisualization">
+                        <div class="stack-items" id="stackItems">
+                            <!-- Stack items will be added here -->
+                        </div>
+                        <div id="stackEmpty" class="stack-empty">
+                            <i class="fas fa-inbox"></i>
+                            <p>Stack is empty. Start DFS to see stack operations.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stack-labels">
+                        <div><i class="fas fa-arrow-down"></i> Push (Top)</div>
+                        <div>Pop (Top) <i class="fas fa-arrow-up"></i></div>
+                    </div>
+                    
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color legend-stack-top"></div>
+                            <span>Top of Stack</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color legend-stack-item"></div>
+                            <span>Stack Element</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Output, Explanation and Controls -->
+            <div class="right-column">
+                <!-- Output Section -->
+                <div class="output-section">
+                    <div class="section-title">
+                        <i class="fas fa-list-ol"></i>
+                        <h2>DFS Traversal Order</h2>
+                    </div>
+                    <div class="output-display" id="outputDisplay">
+                        <!-- DFS output will appear here -->
+                    </div>
+                </div>
+
+                <!-- Explanation Section -->
+                <div class="explanation-section">
+                    <div class="section-title">
+                        <i class="fas fa-comment-alt"></i>
+                        <h2>Algorithm Explanation</h2>
+                    </div>
+                    <div class="explanation-box" id="explanationBox">
+                        <!-- Step-by-step explanation will appear here -->
+                    </div>
+                </div>
+
+                <!-- Controls Section -->
+                <div class="controls-section">
+                    <div class="controls-title">
+                        <i class="fas fa-sliders-h"></i>
+                        <h2>Algorithm Controls</h2>
+                    </div>
+                    <div class="controls">
+                        <button class="btn btn-primary" id="nextStepBtn">
+                            <i class="fas fa-forward"></i> Next Step
+                        </button>
+                        <button class="btn btn-info" id="autoRunBtn">
+                            <i class="fas fa-play-circle"></i> Auto Run
+                        </button>
+                        <button class="btn btn-warning" id="resetBtn">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button class="btn btn-success" id="generatePdfBtn">
+                            <i class="fas fa-file-pdf"></i> Generate PDF
+                        </button>
+                    </div>
+                    
+                    <div class="speed-control">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Speed:</span>
+                        <input type="range" min="1" max="10" value="5" class="speed-slider" id="speedSlider">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="visitedCount">0</div>
+                    <div class="stat-label">Nodes Visited</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="stackSize">0</div>
+                    <div class="stat-label">Stack Size</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="stepCount">0</div>
+                    <div class="stat-label">Steps Completed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="remainingNodes">7</div>
+                    <div class="stat-label">Remaining Nodes</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Depth First Search Visualization | Demonstrates LIFO (Last-In-First-Out) principle using a stack</p>
+            <p>DFS explores as far as possible along each branch before backtracking</p>
+        </footer>
+    </div>
+
+    <script>
+        // Graph structure
+        const graph = {
+            A: ["B", "C"],
+            B: ["D", "E"],
+            C: ["F", "G"],
+            D: [], E: [], F: [], G: []
+        };
+
+        // DFS state
+        let stack = ["A"];
+        let visited = new Set();
+        let output = [];
+        let explanationLog = [];
+        let stepCount = 0;
+        let isAutoRunning = false;
+        let autoRunInterval;
+        let edgeHighlights = [];
+
+        // DOM Elements
+        const graphContainer = document.getElementById('graphContainer');
+        const stackItems = document.getElementById('stackItems');
+        const stackEmpty = document.getElementById('stackEmpty');
+        const outputDisplay = document.getElementById('outputDisplay');
+        const explanationBox = document.getElementById('explanationBox');
+        const nextStepBtn = document.getElementById('nextStepBtn');
+        const autoRunBtn = document.getElementById('autoRunBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const generatePdfBtn = document.getElementById('generatePdfBtn');
+        const speedSlider = document.getElementById('speedSlider');
+
+        // Calculate positions for graph nodes
+        function calculatePositions() {
+            const width = graphContainer.clientWidth;
+            const height = graphContainer.clientHeight;
+            
+            return {
+                A: { x: width * 0.5, y: height * 0.2 },
+                B: { x: width * 0.3, y: height * 0.5 },
+                C: { x: width * 0.7, y: height * 0.5 },
+                D: { x: width * 0.2, y: height * 0.8 },
+                E: { x: width * 0.4, y: height * 0.8 },
+                F: { x: width * 0.6, y: height * 0.8 },
+                G: { x: width * 0.8, y: height * 0.8 }
+            };
+        }
+
+        // Create graph visualization
+        function createGraph() {
+            graphContainer.innerHTML = '';
+            const positions = calculatePositions();
+            
+            // Create edges first
+            for (const node in graph) {
+                const fromPos = positions[node];
+                graph[node].forEach(neighbor => {
+                    const toPos = positions[neighbor];
+                    
+                    // Calculate edge properties
+                    const dx = toPos.x - fromPos.x;
+                    const dy = toPos.y - fromPos.y;
+                    const length = Math.sqrt(dx * dx + dy * dy);
+                    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                    
+                    const edge = document.createElement('div');
+                    edge.className = 'edge';
+                    edge.id = `edge-${node}-${neighbor}`;
+                    edge.style.width = `${length}px`;
+                    edge.style.height = '3px';
+                    edge.style.left = `${fromPos.x}px`;
+                    edge.style.top = `${fromPos.y}px`;
+                    edge.style.transform = `rotate(${angle}deg)`;
+                    edge.style.transformOrigin = '0 0';
+                    
+                    graphContainer.appendChild(edge);
+                });
+            }
+            
+            // Create nodes
+            for (const node in positions) {
+                const pos = positions[node];
+                
+                const nodeElement = document.createElement('div');
+                nodeElement.className = 'node';
+                nodeElement.id = `node-${node}`;
+                nodeElement.style.left = `${pos.x - 25}px`; // Center the node
+                nodeElement.style.top = `${pos.y - 25}px`;
+                nodeElement.innerHTML = `<span class="node-label">${node}</span>`;
+                
+                graphContainer.appendChild(nodeElement);
+            }
+        }
+
+        // Update stack visualization
+        function updateStack() {
+            stackItems.innerHTML = '';
+            
+            if (stack.length === 0) {
+                stackEmpty.style.display = 'block';
+                document.getElementById('stackSize').textContent = '0';
+                return;
+            }
+            
+            stackEmpty.style.display = 'none';
+            document.getElementById('stackSize').textContent = stack.length;
+            
+            // Display stack items (top to bottom)
+            stack.forEach((item, index) => {
+                const stackItem = document.createElement('div');
+                stackItem.className = 'stack-item';
+                
+                // Top of stack gets special styling
+                if (index === stack.length - 1) {
+                    stackItem.classList.add('top');
+                    stackItem.innerHTML = `${item} <br><small>Top</small>`;
+                } else {
+                    stackItem.textContent = item;
+                }
+                
+                stackItems.appendChild(stackItem);
+            });
+        }
+
+        // Update output display
+        function updateOutput() {
+            outputDisplay.innerHTML = '';
+            
+            if (output.length === 0) {
+                outputDisplay.textContent = 'DFS traversal will appear here...';
+                return;
+            }
+            
+            output.forEach((node, index) => {
+                const nodeSpan = document.createElement('span');
+                nodeSpan.className = 'output-node';
+                nodeSpan.textContent = node;
+                outputDisplay.appendChild(nodeSpan);
+                
+                // Add arrow between nodes
+                if (index < output.length - 1) {
+                    const arrow = document.createElement('span');
+                    arrow.className = 'output-arrow';
+                    arrow.innerHTML = ' → ';
+                    outputDisplay.appendChild(arrow);
+                }
+            });
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('visitedCount').textContent = visited.size;
+            document.getElementById('stackSize').textContent = stack.length;
+            document.getElementById('stepCount').textContent = stepCount;
+            document.getElementById('remainingNodes').textContent = 7 - visited.size;
+        }
+
+        // Explain current step
+        function explain(text) {
+            explanationBox.innerHTML = `<span class="step-indicator">${stepCount}</span> ${text}`;
+            explanationLog.push(`Step ${stepCount}: ${text}`);
+        }
+
+        // Highlight edge between nodes
+        function highlightEdge(fromNode, toNode) {
+            const edge = document.getElementById(`edge-${fromNode}-${toNode}`);
+            if (edge) {
+                edge.classList.add('highlight');
+                edgeHighlights.push(edge);
+                
+                // Remove highlight after animation
+                setTimeout(() => {
+                    edge.classList.remove('highlight');
+                    const index = edgeHighlights.indexOf(edge);
+                    if (index > -1) edgeHighlights.splice(index, 1);
+                }, 1500);
+            }
+        }
+
+        // Perform next DFS step
+        function nextStep() {
+            if (isAutoRunning) {
+                toggleAutoRun(); // Stop auto-run
+            }
+            
+            if (stack.length === 0) {
+                explain("DFS traversal completed. All reachable nodes have been visited.");
+                nextStepBtn.disabled = true;
+                return;
+            }
+            
+            stepCount++;
+            
+            // Pop node from stack
+            const currentNode = stack.pop();
+            
+            // Animate the pop from stack
+            const stackItem = document.querySelector('.stack-item.top');
+            if (stackItem) {
+                stackItem.classList.remove('top');
+                stackItem.classList.add('popped');
+                
+                setTimeout(() => {
+                    if (stackItem.parentNode) {
+                        stackItem.parentNode.removeChild(stackItem);
+                    }
+                }, 800);
+            }
+            
+            updateStack();
+            
+            // Process the node if not visited
+            if (!visited.has(currentNode)) {
+                visited.add(currentNode);
+                output.push(currentNode);
+                
+                // Update visualizations
+                updateOutput();
+                updateStats();
+                
+                // Highlight current node
+                document.querySelectorAll('.node').forEach(node => node.classList.remove('current'));
+                document.getElementById(`node-${currentNode}`).classList.add('current');
+                
+                // Get unvisited neighbors in reverse order
+                const unvisitedNeighbors = graph[currentNode]
+                    .filter(neighbor => !visited.has(neighbor))
+                    .reverse();
+                
+                // Add unvisited neighbors to stack
+                unvisitedNeighbors.forEach((neighbor, index) => {
+                    stack.push(neighbor);
+                    
+                    // Highlight edge to neighbor
+                    highlightEdge(currentNode, neighbor);
+                    
+                    // Create new stack item with animation
+                    setTimeout(() => {
+                        updateStack();
+                        const newItems = document.querySelectorAll('.stack-item');
+                        if (newItems.length > 0) {
+                            newItems[newItems.length - 1].classList.add('new');
+                        }
+                    }, index * 200);
+                });
+                
+                // Generate explanation
+                let explanation = `Popped <strong>${currentNode}</strong> from the stack and marked as visited. `;
+                
+                if (unvisitedNeighbors.length > 0) {
+                    explanation += `Pushed unvisited neighbors <strong>${unvisitedNeighbors.join(', ')}</strong> onto the stack. `;
+                    
+                    if (unvisitedNeighbors.length > 1) {
+                        explanation += `Note: Neighbors are pushed in reverse order to ensure left-first traversal.`;
+                    }
+                } else {
+                    explanation += `Node has no unvisited neighbors, so DFS will backtrack.`;
+                }
+                
+                if (stack.length > 0) {
+                    explanation += ` Next node to process is <strong>${stack[stack.length - 1]}</strong> (top of stack).`;
+                }
+                
+                explain(explanation);
+                
+                // Update node status after delay
+                setTimeout(() => {
+                    document.getElementById(`node-${currentNode}`).classList.remove('current');
+                    document.getElementById(`node-${currentNode}`).classList.add('visited');
+                    updateStack();
+                }, 1000);
+            } else {
+                // Node already visited (backtracking)
+                explain(`Popped <strong>${currentNode}</strong> from stack but it was already visited. This is backtracking. Next node is <strong>${stack[stack.length - 1] || 'none'}</strong>.`);
+            }
+        }
+
+        // Toggle auto-run mode
+        function toggleAutoRun() {
+            if (isAutoRunning) {
+                clearInterval(autoRunInterval);
+                isAutoRunning = false;
+                autoRunBtn.innerHTML = '<i class="fas fa-play-circle"></i> Auto Run';
+                nextStepBtn.disabled = false;
+                return;
+            }
+            
+            isAutoRunning = true;
+            autoRunBtn.innerHTML = '<i class="fas fa-pause-circle"></i> Stop Auto Run';
+            nextStepBtn.disabled = true;
+            
+            autoRunInterval = setInterval(() => {
+                if (stack.length === 0) {
+                    toggleAutoRun();
+                    explain("DFS traversal completed. All reachable nodes have been visited.");
+                    return;
+                }
+                
+                nextStep();
+            }, 2000 / (speedSlider.value / 2));
+        }
+
+        // Reset DFS
+        function resetDFS() {
+            if (isAutoRunning) {
+                toggleAutoRun();
+            }
+            
+            // Reset state
+            stack = ["A"];
+            visited.clear();
+            output = [];
+            explanationLog = [];
+            stepCount = 0;
+            edgeHighlights = [];
+            
+            // Reset visualizations
+            updateStack();
+            updateOutput();
+            updateStats();
+            
+            // Reset graph nodes
+            document.querySelectorAll('.node').forEach(node => {
+                node.classList.remove('visited', 'current');
+            });
+            
+            // Reset edges
+            document.querySelectorAll('.edge').forEach(edge => {
+                edge.classList.remove('highlight');
+            });
+            
+            // Enable next step button
+            nextStepBtn.disabled = false;
+            
+            // Initial explanation
+            explain("DFS initialized. Start node <strong>A</strong> is pushed onto the stack. Click 'Next Step' to begin traversal.");
+            
+            // Add initial stack item with animation
+            setTimeout(() => {
+                updateStack();
+                const stackItem = document.querySelector('.stack-item');
+                if (stackItem) {
+                    stackItem.classList.add('new');
+                }
+            }, 100);
+        }
+
+        // Update animation speed
+        function updateSpeed() {
+            if (isAutoRunning) {
+                clearInterval(autoRunInterval);
+                toggleAutoRun(); // Restart with new speed
+            }
+        }
+
+        // Generate PDF report
+        function generatePDF() {
+            const studentName = document.getElementById('studentName').value.trim();
+            const studentId = document.getElementById('studentId').value.trim();
+            
+            if (!studentName) {
+                alert('Please enter your name to generate the PDF report.');
+                document.getElementById('studentName').focus();
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            let yPos = 20;
+            
+            // Title
+            doc.setFontSize(20);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Depth First Search (DFS) Algorithm Report', 105, yPos, { align: 'center' });
+            yPos += 15;
+            
+            // Student info
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Student Name: ${studentName}`, 20, yPos);
+            if (studentId) {
+                doc.text(`Student ID: ${studentId}`, 120, yPos);
+            }
+            yPos += 10;
+            doc.text(`Date: ${new Date().toLocaleDateString()}`, 20, yPos);
+            yPos += 15;
+            
+            // Graph structure
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Graph Structure', 20, yPos);
+            yPos += 10;
+            
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Adjacency List:', 20, yPos);
+            yPos += 7;
+            
+            for (const node in graph) {
+                doc.text(`  ${node} → ${graph[node].join(', ')}`, 25, yPos);
+                yPos += 7;
+            }
+            
+            yPos += 10;
+            
+            // DFS Results
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'bold');
+            doc.text('DFS Traversal Results', 20, yPos);
+            yPos += 10;
+            
+            doc.setFontSize(14);
+            doc.text('Traversal Order:', 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'bold');
+            doc.text(output.length > 0 ? output.join(' → ') : 'No traversal yet', 20, yPos, { maxWidth: 170 });
+            yPos += 15;
+            
+            // Algorithm statistics
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Algorithm Statistics:', 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`• Total steps: ${stepCount}`, 25, yPos);
+            yPos += 7;
+            doc.text(`• Nodes visited: ${visited.size}`, 25, yPos);
+            yPos += 7;
+            doc.text(`• Nodes remaining: ${7 - visited.size}`, 25, yPos);
+            yPos += 7;
+            doc.text(`• Stack size at end: ${stack.length}`, 25, yPos);
+            yPos += 15;
+            
+            // Step-by-step explanation
+            if (explanationLog.length > 0) {
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Step-by-Step Explanation:', 20, yPos);
+                yPos += 10;
+                
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'normal');
+                
+                explanationLog.forEach((step, index) => {
+                    if (yPos > 270) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    
+                    const lines = doc.splitTextToSize(step, 170);
+                    doc.text(lines, 20, yPos);
+                    yPos += lines.length * 7 + 2;
+                });
+            }
+            
+            // Learning outcomes
+            yPos += 10;
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Learning Outcomes:', 20, yPos);
+            yPos += 10;
+            
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'normal');
+            const outcomes = [
+                '• DFS explores nodes depth-first using a stack (LIFO) data structure',
+                '• The algorithm goes as deep as possible along each branch before backtracking',
+                '• Time complexity is O(V + E) where V is vertices and E is edges',
+                '• Space complexity is O(V) in the worst case',
+                '• Useful for topological sorting, solving mazes, and finding connected components'
+            ];
+            
+            outcomes.forEach(outcome => {
+                if (yPos > 270) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                doc.text(outcome, 25, yPos);
+                yPos += 7;
+            });
+            
+            // Save the PDF
+            doc.save(`DFS_Report_${studentName.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        // Initialize the application
+        function init() {
+            // Set up event listeners
+            nextStepBtn.addEventListener('click', nextStep);
+            autoRunBtn.addEventListener('click', toggleAutoRun);
+            resetBtn.addEventListener('click', resetDFS);
+            generatePdfBtn.addEventListener('click', generatePDF);
+            speedSlider.addEventListener('input', updateSpeed);
+            
+            // Create graph visualization
+            createGraph();
+            
+            // Handle window resize
+            window.addEventListener('resize', createGraph);
+            
+            // Initialize DFS
+            resetDFS();
+        }
+
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

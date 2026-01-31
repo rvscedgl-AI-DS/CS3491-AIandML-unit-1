@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BFS Algorithm Visualization | Professional Queue Display</title>
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary-color: #2c3e50;
+        --secondary-color: #3498db;
+        --accent-color: #2ecc71;
+        --warning-color: #e74c3c;
+        --light-bg: #f8f9fa;
+        --dark-text: #2c3e50;
+        --light-text: #7f8c8d;
+        --queue-front: #e74c3c;
+        --queue-back: #3498db;
+        --visited-node: #2ecc71;
+        --current-node: #f39c12;
+        --edge-color: #95a5a6;
+        --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        --shadow-hover: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        color: var(--dark-text);
+        line-height: 1.6;
+        min-height: 100vh;
+        padding: 20px;
+        overflow-x: hidden;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* Header Section */
+    .header-section {
+        background-color: white;
+        border-radius: 10px;
+        padding: 20px 30px;
+        box-shadow: var(--shadow);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .header-title {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    h1 {
+        color: var(--primary-color);
+        margin-bottom: 8px;
+        font-weight: 700;
+        font-size: 1.8rem;
+    }
+
+    .subtitle {
+        color: var(--light-text);
+        font-size: 1rem;
+    }
+
+    .student-info {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .input-group label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .input-group input {
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 1rem;
+        min-width: 200px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .input-group input:focus {
+        outline: none;
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    /* Main Content - 2 Column Layout */
+    .main-content {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+        .main-content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Left Column: Graph and Queue */
+    .left-column {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* Graph Section */
+    .graph-section {
+        background-color: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+        flex: 1;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        color: var(--primary-color);
+        font-size: 1.3rem;
+    }
+
+    .graph-container {
+        width: 100%;
+        height: 320px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    svg {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Queue Section */
+    .queue-section {
+        background-color: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+    }
+
+    .queue-visualization {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 15px;
+        min-height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        border: 2px dashed #ddd;
+        overflow-x: auto;
+    }
+
+    .queue-item {
+        background-color: var(--secondary-color);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 6px;
+        margin-right: 10px;
+        min-width: 50px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+        box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .queue-front {
+        background-color: var(--queue-front);
+        transform: scale(1.05);
+    }
+
+    .queue-back {
+        background-color: var(--queue-back);
+    }
+
+    .queue-arrow {
+        font-size: 1.5rem;
+        color: var(--light-text);
+        margin-right: 10px;
+    }
+
+    .queue-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+        font-size: 0.9rem;
+        color: var(--light-text);
+    }
+
+    /* Right Column: Output, Explanation and Controls */
+    .right-column {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* Output Section */
+    .output-section {
+        background-color: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+    }
+
+    .output-display {
+        background-color: #f1f8e9;
+        border-left: 5px solid var(--accent-color);
+        padding: 20px;
+        border-radius: 0 8px 8px 0;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        min-height: 80px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .output-node {
+        background-color: var(--visited-node);
+        color: white;
+        padding: 8px 15px;
+        border-radius: 5px;
+        font-weight: bold;
+    }
+
+    .output-arrow {
+        color: var(--light-text);
+    }
+
+    /* Explanation Section */
+    .explanation-section {
+        background-color: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+        flex: 1;
+    }
+
+    .explanation-box {
+        background-color: #e8f4fc;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 5px solid var(--secondary-color);
+        min-height: 120px;
+        font-size: 1.05rem;
+        line-height: 1.7;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    /* Controls Section */
+    .controls-section {
+        background-color: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+    }
+
+    .controls-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        color: var(--primary-color);
+        font-size: 1.3rem;
+    }
+
+    .controls {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    @media (max-width: 768px) {
+        .controls {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .btn {
+        padding: 14px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.3s;
+        box-shadow: var(--shadow);
+    }
+
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .btn:active {
+        transform: translateY(0);
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    .btn-primary {
+        background-color: var(--secondary-color);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #2980b9;
+    }
+
+    .btn-success {
+        background-color: var(--accent-color);
+        color: white;
+    }
+
+    .btn-success:hover {
+        background-color: #27ae60;
+    }
+
+    .btn-warning {
+        background-color: var(--warning-color);
+        color: white;
+    }
+
+    .btn-warning:hover {
+        background-color: #c0392b;
+    }
+
+    .btn-info {
+        background-color: #9b59b6;
+        color: white;
+    }
+
+    .btn-info:hover {
+        background-color: #8e44ad;
+    }
+
+    /* Stats Section */
+    .stats-section {
+        background-color: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+        margin-top: 10px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .stat-box {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        border-top: 4px solid var(--secondary-color);
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--secondary-color);
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: var(--light-text);
+    }
+
+    /* Graph styling */
+    .node {
+        fill: #ddd;
+        stroke: var(--primary-color);
+        stroke-width: 2;
+        transition: all 0.3s;
+    }
+
+    .node.visited {
+        fill: var(--visited-node);
+        stroke: #27ae60;
+    }
+
+    .node.current {
+        fill: var(--current-node);
+        stroke: #d35400;
+        filter: drop-shadow(0 0 8px rgba(243, 156, 18, 0.7));
+    }
+
+    .edge {
+        stroke: var(--edge-color);
+        stroke-width: 2;
+        fill: none;
+    }
+
+    .edge.highlight {
+        stroke: var(--current-node);
+        stroke-width: 3;
+    }
+
+    .node-label {
+        font-weight: bold;
+        font-size: 16px;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .queue-legend {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 15px;
+        font-size: 0.9rem;
+        flex-wrap: wrap;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .legend-color {
+        width: 15px;
+        height: 15px;
+        border-radius: 3px;
+    }
+
+    .legend-front {
+        background-color: var(--queue-front);
+    }
+
+    .legend-back {
+        background-color: var(--queue-back);
+    }
+
+    footer {
+        text-align: center;
+        margin-top: 20px;
+        padding: 20px;
+        color: var(--light-text);
+        font-size: 0.9rem;
+        border-top: 1px solid #eee;
+    }
+
+    /* Step indicator */
+    .step-indicator {
+        display: inline-block;
+        background-color: var(--secondary-color);
+        color: white;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 28px;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+
+    /* Queue empty state */
+    .queue-empty {
+        color: #7f8c8d;
+        font-style: italic;
+        width: 100%;
+        text-align: center;
+        font-size: 1.1rem;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #a8a8a8;
+    }
+</style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="header-title">
+                <h1><i class="fas fa-project-diagram"></i> Breadth-First Search Algorithm Visualization</h1>
+                <p class="subtitle">Interactive visualization of BFS traversal with professional queue display</p>
+            </div>
+            
+            <div class="student-info">
+                <div class="input-group">
+                    <label for="studentName"><i class="fas fa-user"></i> Student Name</label>
+                    <input type="text" id="studentName" placeholder="Enter your full name">
+                </div>
+                <div class="input-group">
+                    <label for="studentId"><i class="fas fa-id-card"></i> Student ID</label>
+                    <input type="text" id="studentId" placeholder="Optional student ID">
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Left Column: Graph and Queue -->
+            <div class="left-column">
+                <!-- Graph Visualization -->
+                <div class="graph-section">
+                    <div class="section-title">
+                        <i class="fas fa-network-wired"></i>
+                        <h2>Graph Representation</h2>
+                    </div>
+                    <div class="graph-container">
+                        <svg id="graphSVG" width="100%" height="100%">
+                            <!-- Edges will be drawn here -->
+                            <g id="edges"></g>
+                            
+                            <!-- Nodes will be drawn here -->
+                            <g id="nodes"></g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Queue Visualization -->
+                <div class="queue-section">
+                    <div class="section-title">
+                        <i class="fas fa-stream"></i>
+                        <h2>Queue Visualization (FIFO)</h2>
+                    </div>
+                    <div class="queue-visualization" id="queueView">
+                        <!-- Queue items will be inserted here -->
+                    </div>
+                    
+                    <div class="queue-labels">
+                        <div><i class="fas fa-sign-in-alt"></i> Rear (Enqueue)</div>
+                        <div>Front (Dequeue) <i class="fas fa-sign-out-alt"></i></div>
+                    </div>
+                    
+                    <div class="queue-legend">
+                        <div class="legend-item">
+                            <div class="legend-color legend-front"></div>
+                            <span>Front of Queue</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color legend-back"></div>
+                            <span>Back of Queue</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: var(--visited-node);"></div>
+                            <span>Visited Node</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: var(--current-node);"></div>
+                            <span>Current Node</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Output, Explanation and Controls -->
+            <div class="right-column">
+                <!-- Output Section -->
+                <div class="output-section">
+                    <div class="section-title">
+                        <i class="fas fa-list-ol"></i>
+                        <h2>BFS Traversal Order</h2>
+                    </div>
+                    <div class="output-display" id="output">
+                        <!-- BFS output will appear here -->
+                    </div>
+                </div>
+
+                <!-- Explanation Section -->
+                <div class="explanation-section">
+                    <div class="section-title">
+                        <i class="fas fa-comment-alt"></i>
+                        <h2>Algorithm Explanation</h2>
+                    </div>
+                    <div class="explanation-box" id="explain">
+                        <!-- Step-by-step explanations will appear here -->
+                    </div>
+                </div>
+
+                <!-- Controls Section -->
+                <div class="controls-section">
+                    <div class="controls-title">
+                        <i class="fas fa-sliders-h"></i>
+                        <h2>Algorithm Controls</h2>
+                    </div>
+                    <div class="controls">
+                        <button class="btn btn-primary" onclick="nextStep()" id="nextStepBtn">
+                            <i class="fas fa-forward"></i> Next Step
+                        </button>
+                        <button class="btn btn-info" onclick="autoRun()" id="autoRunBtn">
+                            <i class="fas fa-play-circle"></i> Auto Run
+                        </button>
+                        <button class="btn btn-warning" onclick="resetBFS()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button class="btn btn-success" onclick="generatePDF()">
+                            <i class="fas fa-file-pdf"></i> Generate PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" id="visitedCount">1</div>
+                    <div class="stat-label">Visited Nodes</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="queueSize">1</div>
+                    <div class="stat-label">Queue Size</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="stepCount">0</div>
+                    <div class="stat-label">Steps Completed</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="remainingNodes">6</div>
+                    <div class="stat-label">Remaining Nodes</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Breadth-First Search Visualization Tool | Designed for Algorithm Education | BFS explores nodes level by level using a queue (FIFO) data structure</p>
+        </footer>
+    </div>
+
+    <script>
+        // Graph structure
+        const graph = {
+            A: ["B", "C"],
+            B: ["D", "E"],
+            C: ["F", "G"],
+            D: [], E: [], F: [], G: []
+        };
+
+        // Node positions for visualization
+        const nodePositions = {
+            A: { x: 300, y: 80 },
+            B: { x: 150, y: 180 },
+            C: { x: 450, y: 180 },
+            D: { x: 80, y: 280 },
+            E: { x: 220, y: 280 },
+            F: { x: 380, y: 280 },
+            G: { x: 520, y: 280 }
+        };
+
+        // BFS state
+        let queue = ["A"];
+        let visited = new Set(["A"]);
+        let output = [];
+        let explanationLog = [];
+        let stepCount = 0;
+        let isAutoRunning = false;
+        let autoRunInterval;
+
+        // Initialize the graph visualization
+        function initGraph() {
+            const svg = document.getElementById("graphSVG");
+            const edgesGroup = document.getElementById("edges");
+            const nodesGroup = document.getElementById("nodes");
+            
+            // Clear previous elements
+            edgesGroup.innerHTML = "";
+            nodesGroup.innerHTML = "";
+            
+            // Draw edges
+            for (const node in graph) {
+                const fromPos = nodePositions[node];
+                graph[node].forEach(neighbor => {
+                    const toPos = nodePositions[neighbor];
+                    
+                    const edge = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    edge.setAttribute("x1", fromPos.x);
+                    edge.setAttribute("y1", fromPos.y);
+                    edge.setAttribute("x2", toPos.x);
+                    edge.setAttribute("y2", toPos.y);
+                    edge.setAttribute("class", "edge");
+                    edge.setAttribute("id", `edge-${node}-${neighbor}`);
+                    
+                    edgesGroup.appendChild(edge);
+                });
+            }
+            
+            // Draw nodes
+            for (const node in nodePositions) {
+                const pos = nodePositions[node];
+                
+                // Create node circle
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", pos.x);
+                circle.setAttribute("cy", pos.y);
+                circle.setAttribute("r", 24);
+                circle.setAttribute("class", "node");
+                circle.setAttribute("id", `node-${node}`);
+                
+                // Create node label
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", pos.x);
+                text.setAttribute("y", pos.y + 5);
+                text.setAttribute("text-anchor", "middle");
+                text.setAttribute("class", "node-label");
+                text.textContent = node;
+                
+                nodesGroup.appendChild(circle);
+                nodesGroup.appendChild(text);
+            }
+            
+            // Set initial visited node
+            document.getElementById(`node-A`).classList.add("visited");
+        }
+
+        // Update queue visualization
+        function updateQueue() {
+            const queueView = document.getElementById("queueView");
+            queueView.innerHTML = "";
+            
+            if (queue.length === 0) {
+                queueView.innerHTML = '<div class="queue-empty">Queue is empty - BFS traversal completed</div>';
+                document.getElementById("queueSize").textContent = "0";
+                document.getElementById("nextStepBtn").disabled = true;
+                return;
+            }
+            
+            document.getElementById("queueSize").textContent = queue.length;
+            document.getElementById("nextStepBtn").disabled = false;
+            
+            // Add queue items
+            queue.forEach((node, index) => {
+                const queueItem = document.createElement("div");
+                queueItem.className = "queue-item";
+                
+                if (index === 0) {
+                    queueItem.classList.add("queue-front");
+                    queueItem.innerHTML = `${node}<small>Front</small>`;
+                } else if (index === queue.length - 1) {
+                    queueItem.classList.add("queue-back");
+                    queueItem.innerHTML = `${node}<small>Rear</small>`;
+                } else {
+                    queueItem.textContent = node;
+                }
+                
+                queueView.appendChild(queueItem);
+                
+                // Add arrow between items (except after the last one)
+                if (index < queue.length - 1) {
+                    const arrow = document.createElement("div");
+                    arrow.className = "queue-arrow";
+                    arrow.innerHTML = "→";
+                    queueView.appendChild(arrow);
+                }
+            });
+        }
+
+        // Update output visualization
+        function updateOutput() {
+            const outputDiv = document.getElementById("output");
+            outputDiv.innerHTML = "";
+            
+            if (output.length === 0) {
+                outputDiv.textContent = "Traversal will appear here...";
+                return;
+            }
+            
+            output.forEach((node, index) => {
+                const nodeSpan = document.createElement("span");
+                nodeSpan.className = "output-node";
+                nodeSpan.textContent = node;
+                outputDiv.appendChild(nodeSpan);
+                
+                // Add arrow between nodes (except after the last one)
+                if (index < output.length - 1) {
+                    const arrow = document.createElement("span");
+                    arrow.className = "output-arrow";
+                    arrow.innerHTML = " → ";
+                    outputDiv.appendChild(arrow);
+                }
+            });
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById("visitedCount").textContent = visited.size;
+            document.getElementById("queueSize").textContent = queue.length;
+            document.getElementById("stepCount").textContent = stepCount;
+            document.getElementById("remainingNodes").textContent = 7 - visited.size;
+        }
+
+        // Explain current step
+        function explain(text) {
+            document.getElementById("explain").innerHTML = `<span class="step-indicator">${stepCount}</span> ${text}`;
+            explanationLog.push(`Step ${stepCount}: ${text}`);
+        }
+
+        // Perform next BFS step
+        function nextStep() {
+            if (isAutoRunning) {
+                clearInterval(autoRunInterval);
+                isAutoRunning = false;
+                document.getElementById("autoRunBtn").innerHTML = '<i class="fas fa-play-circle"></i> Auto Run';
+            }
+            
+            if (queue.length === 0) {
+                explain("BFS traversal completed. All reachable nodes have been visited.");
+                return;
+            }
+            
+            stepCount++;
+            
+            // Get node from front of queue
+            const currentNode = queue.shift();
+            output.push(currentNode);
+            
+            // Update visualizations
+            updateQueue();
+            updateOutput();
+            
+            // Highlight current node
+            document.querySelectorAll('.node').forEach(node => node.classList.remove('current'));
+            document.getElementById(`node-${currentNode}`).classList.add('current');
+            
+            // Find unvisited neighbors
+            const unvisitedNeighbors = graph[currentNode].filter(node => !visited.has(node));
+            
+            // Add unvisited neighbors to queue
+            unvisitedNeighbors.forEach(neighbor => {
+                visited.add(neighbor);
+                queue.push(neighbor);
+                
+                // Highlight edge to neighbor
+                const edge = document.getElementById(`edge-${currentNode}-${neighbor}`);
+                if (edge) edge.classList.add('highlight');
+            });
+            
+            // Update node status
+            setTimeout(() => {
+                document.getElementById(`node-${currentNode}`).classList.remove('current');
+                document.getElementById(`node-${currentNode}`).classList.add('visited');
+                
+                // Remove edge highlights
+                document.querySelectorAll('.edge.highlight').forEach(edge => {
+                    edge.classList.remove('highlight');
+                });
+                
+                // Mark neighbors as visited
+                unvisitedNeighbors.forEach(neighbor => {
+                    document.getElementById(`node-${neighbor}`).classList.add('visited');
+                });
+                
+                updateQueue();
+            }, 800);
+            
+            // Generate explanation
+            let explanation = `Dequeued <strong>${currentNode}</strong> from the front of the queue and added to traversal.`;
+            
+            if (unvisitedNeighbors.length > 0) {
+                explanation += ` Discovered unvisited neighbors: <strong>${unvisitedNeighbors.join(', ')}</strong> and added them to the rear of the queue.`;
+            } else {
+                explanation += ` Node <strong>${currentNode}</strong> has no unvisited neighbors.`;
+            }
+            
+            if (queue.length > 0) {
+                explanation += ` Next node to process is <strong>${queue[0]}</strong>.`;
+            }
+            
+            explain(explanation);
+            updateStats();
+        }
+
+        // Reset BFS algorithm
+        function resetBFS() {
+            if (isAutoRunning) {
+                clearInterval(autoRunInterval);
+                isAutoRunning = false;
+                document.getElementById("autoRunBtn").innerHTML = '<i class="fas fa-play-circle"></i> Auto Run';
+            }
+            
+            queue = ["A"];
+            visited = new Set(["A"]);
+            output = [];
+            explanationLog = [];
+            stepCount = 0;
+            
+            // Reset graph visualization
+            document.querySelectorAll('.node').forEach(node => {
+                node.classList.remove('visited', 'current');
+            });
+            
+            document.getElementById(`node-A`).classList.add('visited');
+            document.querySelectorAll('.edge').forEach(edge => edge.classList.remove('highlight'));
+            
+            updateQueue();
+            updateOutput();
+            updateStats();
+            explain("BFS algorithm initialized. Starting node <strong>A</strong> has been added to the queue. Click 'Next Step' to begin traversal.");
+        }
+
+        // Auto-run the algorithm
+        function autoRun() {
+            if (isAutoRunning) {
+                clearInterval(autoRunInterval);
+                isAutoRunning = false;
+                document.getElementById("autoRunBtn").innerHTML = '<i class="fas fa-play-circle"></i> Auto Run';
+                return;
+            }
+            
+            isAutoRunning = true;
+            document.getElementById("autoRunBtn").innerHTML = '<i class="fas fa-pause-circle"></i> Pause';
+            
+            autoRunInterval = setInterval(() => {
+                if (queue.length === 0) {
+                    clearInterval(autoRunInterval);
+                    isAutoRunning = false;
+                    document.getElementById("autoRunBtn").innerHTML = '<i class="fas fa-play-circle"></i> Auto Run';
+                    explain("BFS traversal completed. All reachable nodes have been visited.");
+                    return;
+                }
+                
+                nextStep();
+            }, 1500);
+        }
+
+        // Generate PDF report
+        function generatePDF() {
+            const studentName = document.getElementById("studentName").value.trim();
+            const studentId = document.getElementById("studentId").value.trim();
+            
+            if (!studentName) {
+                alert("Please enter your name to generate the PDF report.");
+                document.getElementById("studentName").focus();
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            let yPos = 20;
+            
+            // Title
+            doc.setFontSize(20);
+            doc.setFont("helvetica", "bold");
+            doc.text("Breadth-First Search Algorithm Report", 105, yPos, { align: "center" });
+            yPos += 15;
+            
+            // Student info
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Student Name: ${studentName}`, 20, yPos);
+            if (studentId) {
+                doc.text(`Student ID: ${studentId}`, 120, yPos);
+            }
+            yPos += 10;
+            doc.text(`Date: ${new Date().toLocaleDateString()}`, 20, yPos);
+            yPos += 15;
+            
+            // Graph representation
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text("Graph Structure", 20, yPos);
+            yPos += 10;
+            
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.text("Adjacency List:", 20, yPos);
+            yPos += 7;
+            
+            for (const node in graph) {
+                doc.text(`  ${node} → ${graph[node].join(", ")}`, 25, yPos);
+                yPos += 7;
+            }
+            
+            yPos += 10;
+            
+            // BFS Results
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text("BFS Traversal Results", 20, yPos);
+            yPos += 10;
+            
+            doc.setFontSize(14);
+            doc.text("Traversal Order:", 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text(output.length > 0 ? output.join(" → ") : "No traversal yet", 20, yPos, { maxWidth: 170 });
+            yPos += 15;
+            
+            // Algorithm statistics
+            doc.setFontSize(14);
+            doc.setFont("helvetica", "bold");
+            doc.text("Algorithm Statistics:", 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.text(`• Total steps: ${stepCount}`, 25, yPos);
+            yPos += 7;
+            doc.text(`• Nodes visited: ${visited.size}`, 25, yPos);
+            yPos += 7;
+            doc.text(`• Nodes remaining: ${7 - visited.size}`, 25, yPos);
+            yPos += 7;
+            doc.text(`• Queue size at end: ${queue.length}`, 25, yPos);
+            yPos += 15;
+            
+            // Step-by-step explanation
+            if (explanationLog.length > 0) {
+                doc.setFontSize(14);
+                doc.setFont("helvetica", "bold");
+                doc.text("Step-by-Step Explanation:", 20, yPos);
+                yPos += 10;
+                
+                doc.setFontSize(11);
+                doc.setFont("helvetica", "normal");
+                
+                explanationLog.forEach((step, index) => {
+                    if (yPos > 270) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    
+                    const lines = doc.splitTextToSize(step, 170);
+                    doc.text(lines, 20, yPos);
+                    yPos += lines.length * 7 + 2;
+                });
+            }
+            
+            // Learning outcomes
+            yPos += 10;
+            doc.setFontSize(14);
+            doc.setFont("helvetica", "bold");
+            doc.text("Learning Outcomes:", 20, yPos);
+            yPos += 10;
+            
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "normal");
+            const outcomes = [
+                "• BFS explores nodes level by level using a queue (FIFO) data structure",
+                "• The algorithm guarantees the shortest path in unweighted graphs",
+                "• Time complexity is O(V + E) where V is vertices and E is edges",
+                "• Space complexity is O(V) in the worst case",
+                "• Useful for finding connected components and shortest paths"
+            ];
+            
+            outcomes.forEach(outcome => {
+                if (yPos > 270) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                doc.text(outcome, 25, yPos);
+                yPos += 7;
+            });
+            
+            // Save the PDF
+            doc.save(`BFS_Report_${studentName.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        // Initialize the visualization
+        window.onload = function() {
+            initGraph();
+            updateQueue();
+            updateOutput();
+            updateStats();
+            explain("BFS algorithm initialized. Starting node <strong>A</strong> has been added to the queue. Click 'Next Step' to begin traversal.");
+        };
+    </script>
+</body>
+</html>
